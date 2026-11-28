@@ -1,0 +1,7 @@
+out/
+test*/
+*.log
+whisper/
+*.wav
+preview-*.txt
+render-step*.png

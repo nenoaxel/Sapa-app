@@ -1,0 +1,254 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Sapa Settings" Width="480" SizeToContent="Height"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen" Topmost="True" ShowInTaskbar="True"
+        FontFamily="Segoe UI Variable Text, Segoe UI">
+  <Window.Resources>
+    %PILLBTN%
+    <Style x:Key="Switch" TargetType="CheckBox">
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="FontSize" Value="13.5"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Margin" Value="0,0,0,12"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="CheckBox">
+            <Grid Background="Transparent">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                <ContentPresenter/>
+                <TextBlock Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" FontSize="11.5" Foreground="#80FFFFFF" TextWrapping="Wrap" Margin="0,2,0,0"/>
+              </StackPanel>
+              <Border x:Name="track" Grid.Column="1" Width="42" Height="24" CornerRadius="12" Background="#33FFFFFF" VerticalAlignment="Center">
+                <Ellipse x:Name="knob" Width="18" Height="18" Fill="White" HorizontalAlignment="Left" Margin="3,0,0,0"/>
+              </Border>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="track" Property="Background" Value="{DynamicResource Accent}"/>
+                <Setter TargetName="knob" Property="HorizontalAlignment" Value="Right"/>
+                <Setter TargetName="knob" Property="Margin" Value="0,0,3,0"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Field" TargetType="TextBox">
+      <Setter Property="Background" Value="#14FFFFFF"/>
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="CaretBrush" Value="White"/>
+      <Setter Property="BorderBrush" Value="#33FFFFFF"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="9,6"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TextBox">
+            <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="9">
+              <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Chip" TargetType="RadioButton">
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="FontSize" Value="12.5"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Border x:Name="b" CornerRadius="99" Padding="14,5" BorderBrush="#40FFFFFF" BorderThickness="1" Background="#01000000">
+              <ContentPresenter HorizontalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="b" Property="Background" Value="{DynamicResource Accent}"/>
+                <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                <Setter Property="Foreground" Value="#FF121214"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Combo" TargetType="ComboBox">
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBox">
+            <Grid>
+              <ToggleButton Focusable="False" ClickMode="Press"
+                            IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                <ToggleButton.Template>
+                  <ControlTemplate TargetType="ToggleButton">
+                    <Border Background="#14FFFFFF" BorderBrush="#33FFFFFF" BorderThickness="1" CornerRadius="9">
+                      <TextBlock Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10" Foreground="#B3FFFFFF"
+                                 HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,11,0"/>
+                    </Border>
+                  </ControlTemplate>
+                </ToggleButton.Template>
+              </ToggleButton>
+              <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" Margin="10,7,30,7" IsHitTestVisible="False"
+                                VerticalAlignment="Center" TextBlock.Foreground="White" TextBlock.FontSize="13"/>
+              <Popup IsOpen="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}}" Placement="Bottom"
+                     AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+                <Border Background="#FF222226" BorderBrush="#33FFFFFF" BorderThickness="1" CornerRadius="9" MaxHeight="280" Margin="0,4,0,0"
+                        MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+                  <ScrollViewer Margin="4"><ItemsPresenter/></ScrollViewer>
+                </Border>
+              </Popup>
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="ComboBoxItem">
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="FontSize" Value="12.5"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBoxItem">
+            <Border x:Name="b" Padding="8,5" CornerRadius="6" Background="Transparent">
+              <ContentPresenter/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="b" Property="Background" Value="#26FFFFFF"/>
+              </Trigger>
+              <Trigger Property="IsSelected" Value="True">
+                <Setter TargetName="b" Property="Background" Value="#40FFFFFF"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Section" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+      <Setter Property="Margin" Value="0,18,0,10"/>
+    </Style>
+    <Style x:Key="Label" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Foreground" Value="#B3FFFFFF"/>
+      <Setter Property="Margin" Value="0,0,0,5"/>
+    </Style>
+  </Window.Resources>
+
+  <Border x:Name="SRoot" Margin="18" CornerRadius="22" Background="#F7141416" BorderBrush="#26FFFFFF" BorderThickness="1">
+    <Border.Effect>
+      <DropShadowEffect BlurRadius="30" ShadowDepth="4" Opacity="0.55" Color="Black"/>
+    </Border.Effect>
+    <ScrollViewer x:Name="SScroll" VerticalScrollBarVisibility="Auto" Focusable="False">
+    <StackPanel Margin="26,20,26,22">
+      <Grid x:Name="STitleBar" Background="Transparent" Cursor="SizeAll">
+        <StackPanel>
+          <TextBlock Text="Sapa" Foreground="White" FontSize="19" FontWeight="SemiBold"/>
+          <TextBlock Text="Settings" Foreground="#80FFFFFF" FontSize="12.5"/>
+        </StackPanel>
+        <Button x:Name="SClose" Style="{StaticResource PillBtn}" Content="&#xE711;" HorizontalAlignment="Right" VerticalAlignment="Top"
+                FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11" Padding="9,8" Background="#14FFFFFF"/>
+      </Grid>
+
+      <TextBlock Text="APPEARANCE" Style="{StaticResource Section}"/>
+      <CheckBox x:Name="SGlass" Style="{StaticResource Switch}" Content="Glass effect"
+                Tag="Frosted background. While on, the island is left out of screenshots."/>
+      <CheckBox x:Name="SHideFs" Style="{StaticResource Switch}" Content="Hide during full-screen apps"
+                Tag="Slides away for full-screen videos, games and presentations."/>
+      <CheckBox x:Name="SAccent" Style="{StaticResource Switch}" Content="Match Windows accent color"
+                Tag="Start menu and taskbar highlights follow your wallpaper."/>
+
+      <TextBlock Text="WEATHER" Style="{StaticResource Section}"/>
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel>
+          <TextBlock Text="City" Style="{StaticResource Label}"/>
+          <TextBox x:Name="SCity" Style="{StaticResource Field}"/>
+          <TextBlock Text="Leave empty to follow your location (Windows Location)." FontSize="11.5" Foreground="#80FFFFFF" Margin="0,5,0,0"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Margin="16,0,0,0">
+          <TextBlock Text="Units" Style="{StaticResource Label}"/>
+          <StackPanel Orientation="Horizontal">
+            <RadioButton x:Name="SUnitC" GroupName="unit" Style="{StaticResource Chip}" Content="&#x00B0;C"/>
+            <RadioButton x:Name="SUnitF" GroupName="unit" Style="{StaticResource Chip}" Content="&#x00B0;F" Margin="6,0,0,0"/>
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+
+      <TextBlock Text="SECOND CLOCK" Style="{StaticResource Section}"/>
+      <CheckBox x:Name="SHomeOn" Style="{StaticResource Switch}" Content="Show a second clock on the Today page"
+                Tag="For family or friends in another time zone, with an optional exchange rate."/>
+      <StackPanel x:Name="SHomeBox">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="110"/>
+          </Grid.ColumnDefinitions>
+          <StackPanel>
+            <TextBlock Text="Name" Style="{StaticResource Label}"/>
+            <TextBox x:Name="SHomeLabel" Style="{StaticResource Field}"/>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Margin="12,0,0,0">
+            <TextBlock Text="Currency" Style="{StaticResource Label}"/>
+            <TextBox x:Name="SHomeCur" Style="{StaticResource Field}" MaxLength="3" CharacterCasing="Upper"/>
+          </StackPanel>
+        </Grid>
+        <TextBlock Text="Time zone" Style="{StaticResource Label}" Margin="0,10,0,5"/>
+        <ComboBox x:Name="SHomeTz" Style="{StaticResource Combo}"/>
+        <TextBlock FontSize="11.5" Foreground="#80FFFFFF" Margin="0,5,0,0" TextWrapping="Wrap"
+                   Text="Currency: a 3-letter code such as IDR, USD or EUR shows today's rate from your own currency. Leave it empty to hide the rate."/>
+      </StackPanel>
+
+      <TextBlock Text="POMODORO (MINUTES)" Style="{StaticResource Section}"/>
+      <UniformGrid Columns="3">
+        <StackPanel Margin="0,0,8,0">
+          <TextBlock Text="Focus" Style="{StaticResource Label}"/>
+          <TextBox x:Name="SFocus" Style="{StaticResource Field}"/>
+        </StackPanel>
+        <StackPanel Margin="4,0,4,0">
+          <TextBlock Text="Short break" Style="{StaticResource Label}"/>
+          <TextBox x:Name="SShort" Style="{StaticResource Field}"/>
+        </StackPanel>
+        <StackPanel Margin="8,0,0,0">
+          <TextBlock Text="Long break" Style="{StaticResource Label}"/>
+          <TextBox x:Name="SLong" Style="{StaticResource Field}"/>
+        </StackPanel>
+      </UniformGrid>
+
+      <TextBlock Text="DESKTOP" Style="{StaticResource Section}"/>
+      <CheckBox x:Name="SStartup" Style="{StaticResource Switch}" Content="Start with Windows"
+                Tag="Starts at sign-in and comes back if it ever stops."/>
+      <CheckBox x:Name="SWidgets" Style="{StaticResource Switch}" Content="Desktop widgets"
+                Tag="Clock, weather and calendar on the wallpaper."/>
+      <CheckBox x:Name="SNowPlaying" Style="{StaticResource Switch}" Content="Now Playing card"
+                Tag="Large album-art card on the desktop."/>
+
+      <TextBlock x:Name="SError" Foreground="#FFFF6B6B" FontSize="12" Margin="0,4,0,0" Visibility="Collapsed" TextWrapping="Wrap"/>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+        <Button x:Name="SCancel" Style="{StaticResource PillBtn}" Content="Cancel"/>
+        <Button x:Name="SSave" Style="{StaticResource PillBtn}" Content="Save" Margin="10,0,0,0" MinWidth="88"/>
+      </StackPanel>
+    </StackPanel>
+    </ScrollViewer>
+  </Border>
+</Window>

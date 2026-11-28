@@ -1,0 +1,384 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Sapa" Width="560" Height="230"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Topmost="True" ShowInTaskbar="False" ResizeMode="NoResize" ShowActivated="False"
+        FontFamily="Segoe UI Variable Text, Segoe UI">
+  <Window.Resources>
+    <Style x:Key="IconBtn" TargetType="Button">
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+      <Setter Property="FontSize" Value="16"/>
+      <Setter Property="Width" Value="40"/>
+      <Setter Property="Height" Value="40"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="bg" Background="Transparent" CornerRadius="99">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bg" Property="Background" Value="#26FFFFFF"/>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="bg" Property="Background" Value="#40FFFFFF"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.35"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="PillBtn" TargetType="Button">
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="Background" Value="#26FFFFFF"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Padding" Value="18,6"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="bg" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="99" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bg" Property="Opacity" Value="0.82"/>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="bg" Property="Opacity" Value="0.65"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="ChipBtn" TargetType="Button" BasedOn="{StaticResource PillBtn}">
+      <Setter Property="Background" Value="#01000000"/>
+      <Setter Property="BorderBrush" Value="#40FFFFFF"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="FontSize" Value="11.5"/>
+      <Setter Property="FontWeight" Value="Normal"/>
+      <Setter Property="Padding" Value="9,3"/>
+    </Style>
+  </Window.Resources>
+
+  <Grid>
+    <!-- soft shadow, follows the island's animated size -->
+    <Border x:Name="Shadow" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,8,0,0"
+            CornerRadius="30" Background="Black"
+            Width="{Binding Width, ElementName=Island}" Height="{Binding Height, ElementName=Island}">
+      <Border.Effect>
+        <DropShadowEffect BlurRadius="22" ShadowDepth="3" Opacity="0.55" Color="Black"/>
+      </Border.Effect>
+    </Border>
+
+    <Border x:Name="Island" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,8,0,0"
+            Width="130" Height="36" CornerRadius="30" Background="Black"
+            BorderBrush="#1AFFFFFF" BorderThickness="1">
+      <Grid>
+        <!-- compact view -->
+        <Grid x:Name="Compact" Height="34" VerticalAlignment="Top" Margin="8,0,14,0">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <Border x:Name="CArt" Width="22" Height="22" CornerRadius="6" Background="#FF2A2A2E"
+                  VerticalAlignment="Center" Visibility="Collapsed"/>
+          <TextBlock x:Name="CTime" Grid.Column="1" Foreground="White" FontSize="13" FontWeight="SemiBold"
+                     HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          <TextBlock x:Name="CLyric" Grid.Column="1" Foreground="White" FontSize="12.5" FontWeight="SemiBold"
+                     HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                     Margin="10,0,10,0" Visibility="Collapsed"/>
+          <StackPanel x:Name="CBars" Grid.Column="2" Orientation="Horizontal" Height="14"
+                      VerticalAlignment="Center" Visibility="Collapsed"/>
+          <TextBlock x:Name="CBatt" Grid.Column="2" FontSize="12" FontWeight="SemiBold"
+                     Foreground="#CCFFFFFF" VerticalAlignment="Center" Visibility="Collapsed"/>
+          <StackPanel x:Name="CTimerBox" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"
+                      Visibility="Collapsed">
+            <TextBlock x:Name="CTimerIcon" Text="&#xE916;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                       FontSize="12" VerticalAlignment="Center" Margin="0,1,5,0"/>
+            <TextBlock x:Name="CTimerText" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Grid>
+
+        <!-- short pop-ups (volume, charging, low battery) that briefly take over the compact pill -->
+        <Grid x:Name="Hud" Height="34" VerticalAlignment="Top" Margin="16,0,16,0" Opacity="0" IsHitTestVisible="False">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <TextBlock x:Name="HudIcon" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15"
+                     Foreground="White" VerticalAlignment="Center"/>
+          <Border x:Name="HudThumb" Width="42" Height="24" CornerRadius="5" VerticalAlignment="Center"
+                  BorderBrush="#40FFFFFF" BorderThickness="1" Visibility="Collapsed"/>
+          <Grid Grid.Column="1" Margin="12,0,12,0" VerticalAlignment="Center">
+            <TextBlock x:Name="HudLabel" FontSize="12.5" FontWeight="SemiBold" Foreground="White"
+                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            <Border x:Name="HudTrack" Height="5" CornerRadius="2.5" Background="#33FFFFFF" VerticalAlignment="Center">
+              <Border x:Name="HudFill" CornerRadius="2.5" RenderTransformOrigin="0,0.5"/>
+            </Border>
+          </Grid>
+          <TextBlock x:Name="HudText" Grid.Column="2" FontSize="12.5" FontWeight="SemiBold" Foreground="White"
+                     VerticalAlignment="Center" MinWidth="34" TextAlignment="Right"/>
+        </Grid>
+
+        <!-- expanded view: swipeable pages side by side on a canvas, slid with a transform -->
+        <Grid x:Name="Expanded" Width="440" Height="196" HorizontalAlignment="Center" VerticalAlignment="Top"
+              Opacity="0" IsHitTestVisible="False" ClipToBounds="True" Background="Transparent">
+          <Grid.Clip>
+            <RectangleGeometry Rect="1,0,438,195" RadiusX="29" RadiusY="29"/>
+          </Grid.Clip>
+          <Canvas x:Name="Pages" Width="440" Height="196" HorizontalAlignment="Left" VerticalAlignment="Top">
+          <Grid Width="440" Height="196" Canvas.Left="0">
+          <StackPanel x:Name="MBars" Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Center"
+                      Height="58" Opacity="0" IsHitTestVisible="False"/>
+          <Grid Margin="22,16,22,22">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <Border x:Name="ArtBox" Width="54" Height="54" CornerRadius="12" Background="#FF26262A">
+                <Grid>
+                  <TextBlock x:Name="ArtIcon" Text="&#xE8D6;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                             FontSize="22" Foreground="#80FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  <Border x:Name="ArtHolder" CornerRadius="12"/>
+                </Grid>
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,10,0" VerticalAlignment="Center">
+                <TextBlock x:Name="TTitle" Text="Nothing playing" Foreground="White" FontSize="15"
+                           FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                <TextBlock x:Name="TArtist" Text="Play some music to see it here" Foreground="#99FFFFFF"
+                           FontSize="12.5" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+              </StackPanel>
+              <StackPanel x:Name="EBars" Grid.Column="2" Orientation="Horizontal" Height="20"
+                          VerticalAlignment="Center" Opacity="0"/>
+            </Grid>
+
+            <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,6,0,0">
+              <Button x:Name="BPrev" Style="{StaticResource IconBtn}" Content="&#xE892;"/>
+              <Button x:Name="BPlay" Style="{StaticResource IconBtn}" Content="&#xE768;"
+                      FontSize="20" Width="46" Height="46" Margin="16,0"/>
+              <Button x:Name="BNext" Style="{StaticResource IconBtn}" Content="&#xE893;"/>
+            </StackPanel>
+
+            <!-- seek bar: elapsed | track | total; drag or click to jump -->
+            <Grid x:Name="Seek" Grid.Row="2" VerticalAlignment="Top" Margin="0,2,0,0" Visibility="Hidden">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="40"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="40"/>
+              </Grid.ColumnDefinitions>
+              <TextBlock x:Name="SeekPos" FontSize="10.5" VerticalAlignment="Center"/>
+              <Grid x:Name="SeekHit" Grid.Column="1" Height="14" Background="Transparent" Cursor="Hand" Margin="4,0">
+                <Border x:Name="SeekTrack" Height="4" CornerRadius="2" Background="#33FFFFFF" VerticalAlignment="Center"/>
+                <Border x:Name="SeekFill" Height="4" CornerRadius="2" VerticalAlignment="Center" HorizontalAlignment="Left" Width="0"/>
+                <Ellipse x:Name="SeekKnob" Width="10" Height="10" Fill="White" HorizontalAlignment="Left"
+                         VerticalAlignment="Center" Opacity="0"/>
+              </Grid>
+              <TextBlock x:Name="SeekEnd" Grid.Column="2" FontSize="10.5" VerticalAlignment="Center" TextAlignment="Right"/>
+            </Grid>
+
+            <Grid Grid.Row="2" VerticalAlignment="Bottom">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+              </Grid.ColumnDefinitions>
+              <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="ETime" Foreground="White" FontSize="22" FontWeight="SemiBold"
+                           FontFamily="Segoe UI Variable Display, Segoe UI"/>
+                <TextBlock x:Name="EDate" Foreground="#99FFFFFF" FontSize="12.5" Margin="10,0,0,5"
+                           VerticalAlignment="Bottom"/>
+              </StackPanel>
+              <TextBlock x:Name="EStats" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                         Foreground="#99FFFFFF" FontSize="12" Margin="12,0,0,5" TextTrimming="CharacterEllipsis"/>
+            </Grid>
+          </Grid>
+          </Grid>
+
+          <!-- page 2: lyrics -->
+          <Grid Width="440" Height="196" Canvas.Left="440">
+            <Grid Margin="28,16,28,26">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+              </Grid.RowDefinitions>
+              <TextBlock x:Name="LyHead" FontSize="11.5" FontWeight="SemiBold" HorizontalAlignment="Center"
+                         TextTrimming="CharacterEllipsis"/>
+              <StackPanel Grid.Row="1" VerticalAlignment="Center">
+                <TextBlock x:Name="LyPrev" FontSize="13" TextAlignment="Center" TextTrimming="CharacterEllipsis" Opacity="0.7"/>
+                <TextBlock x:Name="LyCur" FontSize="18" FontWeight="SemiBold" Foreground="White" TextAlignment="Center"
+                           TextWrapping="Wrap" MaxHeight="52" TextTrimming="CharacterEllipsis" Margin="0,7,0,7"
+                           FontFamily="Segoe UI Variable Display, Segoe UI"/>
+                <TextBlock x:Name="LyNext" FontSize="13" TextAlignment="Center" TextTrimming="CharacterEllipsis" Opacity="0.7"/>
+              </StackPanel>
+            </Grid>
+          </Grid>
+
+          <!-- page 3: timer / pomodoro -->
+          <Grid Width="440" Height="196" Canvas.Left="880">
+            <Grid Margin="24,14,22,22">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+              </Grid.ColumnDefinitions>
+              <Grid Width="128" Height="128" VerticalAlignment="Center">
+                <Ellipse Stroke="#26FFFFFF" StrokeThickness="7"/>
+                <Path x:Name="TmRing" StrokeThickness="7" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                  <TextBlock x:Name="TmTime" Text="25:00" Foreground="White" FontSize="30" FontWeight="SemiBold"
+                             HorizontalAlignment="Center" FontFamily="Segoe UI Variable Display, Segoe UI"/>
+                  <TextBlock x:Name="TmMode" Text="FOCUS" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center"/>
+                </StackPanel>
+              </Grid>
+              <StackPanel Grid.Column="1" Margin="20,0,0,0" VerticalAlignment="Center">
+                <TextBlock Text="Pomodoro" Foreground="White" FontSize="15" FontWeight="SemiBold"/>
+                <TextBlock x:Name="TmSub" FontSize="12" Margin="0,2,0,10" TextWrapping="Wrap"/>
+                <StackPanel Orientation="Horizontal">
+                  <Button x:Name="TmStart" Style="{StaticResource PillBtn}" Content="Start" MinWidth="78"/>
+                  <Button x:Name="TmReset" Style="{StaticResource PillBtn}" Content="Reset" Margin="8,0,0,0"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,9,0,0">
+                  <Button x:Name="TmFocus" Style="{StaticResource ChipBtn}"/>
+                  <Button x:Name="TmShort" Style="{StaticResource ChipBtn}" Margin="5,0,0,0"/>
+                  <Button x:Name="TmLong" Style="{StaticResource ChipBtn}" Margin="5,0,0,0"/>
+                  <Button x:Name="TmPlus" Style="{StaticResource ChipBtn}" Content="+5" Margin="5,0,0,0"/>
+                </StackPanel>
+              </StackPanel>
+            </Grid>
+          </Grid>
+
+          <!-- page 3: weather -->
+          <Grid Width="440" Height="196" Canvas.Left="1320">
+            <Grid Margin="24,18,24,24">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+              </Grid.RowDefinitions>
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="PwIcon" FontFamily="Segoe UI Symbol" FontSize="40" Foreground="White"
+                           VerticalAlignment="Center" Text="&#x2601;"/>
+                <StackPanel Grid.Column="1" Margin="14,0,8,0" VerticalAlignment="Center">
+                  <TextBlock x:Name="PwCity" Foreground="White" FontSize="15" FontWeight="SemiBold"
+                             Text="Weather" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock x:Name="PwDesc" FontSize="12.5" Margin="0,2,0,0" Text="Loading..."/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                  <TextBlock x:Name="PwTemp" Foreground="White" FontSize="34" FontWeight="SemiBold"
+                             HorizontalAlignment="Right" Text="--" FontFamily="Segoe UI Variable Display, Segoe UI"/>
+                  <TextBlock x:Name="PwHiLo" FontSize="12" HorizontalAlignment="Right"/>
+                </StackPanel>
+              </Grid>
+              <UniformGrid x:Name="PwHours" Grid.Row="1" Rows="1" VerticalAlignment="Bottom"/>
+            </Grid>
+          </Grid>
+
+          <!-- page 4: today -->
+          <Grid Width="440" Height="196" Canvas.Left="1760">
+            <Grid Margin="24,14,24,24">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+              </Grid.RowDefinitions>
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="PdNum" FontSize="54" FontWeight="SemiBold" VerticalAlignment="Center"
+                           FontFamily="Segoe UI Variable Display, Segoe UI"/>
+                <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+                  <TextBlock x:Name="PdDow" Foreground="White" FontSize="19" FontWeight="SemiBold"/>
+                  <TextBlock x:Name="PdMonth" FontSize="12.5" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+                <!-- home time + exchange rate -->
+                <StackPanel x:Name="PdHome" Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Center">
+                  <TextBlock x:Name="PdHomeLabel" FontSize="10" FontWeight="Bold" HorizontalAlignment="Right"/>
+                  <TextBlock x:Name="PdHomeTime" Foreground="White" FontSize="19" FontWeight="SemiBold" HorizontalAlignment="Right"
+                             FontFamily="Segoe UI Variable Display, Segoe UI"/>
+                  <TextBlock x:Name="PdRate" FontSize="11.5" HorizontalAlignment="Right"/>
+                </StackPanel>
+              </Grid>
+              <UniformGrid x:Name="PdWeek" Grid.Row="1" Rows="1" VerticalAlignment="Bottom"/>
+            </Grid>
+          </Grid>
+
+          <!-- page 5: system -->
+          <Grid Width="440" Height="196" Canvas.Left="2200">
+            <StackPanel Margin="24,18,24,24">
+              <TextBlock Text="System" Foreground="White" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12"/>
+              <StackPanel x:Name="PsBars"/>
+            </StackPanel>
+          </Grid>
+
+          <!-- page 6: shelf (drop files on the island, drag them back out later) -->
+          <Grid Width="440" Height="196" Canvas.Left="2640">
+            <Grid Margin="24,16,24,26">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+              </Grid.RowDefinitions>
+              <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="Shelf" Foreground="White" FontSize="15" FontWeight="SemiBold"/>
+                <TextBlock x:Name="ShCount" FontSize="12" Margin="8,0,0,1" VerticalAlignment="Bottom"/>
+              </StackPanel>
+              <Button x:Name="ShClear" Style="{StaticResource ChipBtn}" Content="Clear" HorizontalAlignment="Right"/>
+              <Grid Grid.Row="1" Margin="0,8,0,0">
+                <Rectangle x:Name="ShFrame" RadiusX="14" RadiusY="14" StrokeThickness="1.5" StrokeDashArray="4 3"
+                           Stroke="#40FFFFFF" Fill="#08FFFFFF"/>
+                <StackPanel x:Name="ShEmpty" VerticalAlignment="Center" HorizontalAlignment="Center">
+                  <TextBlock Text="&#xE896;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="22"
+                             Foreground="#80FFFFFF" HorizontalAlignment="Center"/>
+                  <TextBlock x:Name="ShHint" Text="Drop files here" Foreground="White" FontSize="13"
+                             FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                  <TextBlock x:Name="ShSub" Text="They wait here until you drag them out" FontSize="11.5"
+                             HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                </StackPanel>
+                <WrapPanel x:Name="ShItems" Margin="4"/>
+              </Grid>
+            </Grid>
+          </Grid>
+          </Canvas>
+
+          <StackPanel x:Name="Dots" Orientation="Horizontal" HorizontalAlignment="Center"
+                      VerticalAlignment="Bottom" Margin="0,0,0,8" Background="Transparent"/>
+
+          <!-- which app is using the camera / mic -->
+          <TextBlock x:Name="PrivTag" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,3,0,0"
+                     FontSize="10" FontWeight="SemiBold" Opacity="0" IsHitTestVisible="False"
+                     MaxWidth="300" TextTrimming="CharacterEllipsis"/>
+        </Grid>
+
+        <!-- camera / mic in use: the iPhone-style privacy dot -->
+        <Ellipse x:Name="PrivDot" Width="6" Height="6" HorizontalAlignment="Right" VerticalAlignment="Top"
+                 Margin="0,14,11,0" Opacity="0" IsHitTestVisible="False"/>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>
