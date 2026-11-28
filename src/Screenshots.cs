@@ -33,7 +33,7 @@ partial class Island
     void BuildScreenshots()
     {
         HudThumb = F<Border>("HudThumb");
-        string dir = Environment.GetEnvironmentVariable("DI_SHOTSDIR");   // testing only
+        string dir = TestHooks.Env("DI_SHOTSDIR");   // testing only
         if (string.IsNullOrEmpty(dir)) dir = ScreenshotsFolder();
         try { Directory.CreateDirectory(dir); } catch { }
         if (!Directory.Exists(dir)) return;
@@ -55,7 +55,7 @@ partial class Island
         DateTime last;
         if (dlSeen.TryGetValue(path, out last) && (DateTime.Now - last).TotalSeconds < 30) return;
         dlSeen[path] = DateTime.Now;
-        if (!settings.Bool("screenshots")) return;
+        if (!Welcomed || !settings.Bool("screenshots")) return;
         BitmapImage bmp = null;
         try
         {

@@ -119,6 +119,11 @@ partial class Island
     void PollPrivacy()
     {
         if (privBusy || privHold) return;
+        if (!settings.Bool("privacyDot"))
+        {
+            if (privOn) ApplyPrivacy(new List<PrivacyUse>());   // switched off: clear the dot
+            return;
+        }
         privBusy = true;
         ThreadPool.QueueUserWorkItem(delegate
         {

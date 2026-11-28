@@ -1,0 +1,63 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="About Sapa" Width="500" SizeToContent="Height"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen" Topmost="True" ShowInTaskbar="True"
+        FontFamily="Segoe UI Variable Text, Segoe UI">
+  <Window.Resources>
+    %STYLES%
+    <Style TargetType="Hyperlink">
+      <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+      <Setter Property="TextDecorations" Value="None"/>
+    </Style>
+    <Style x:Key="Credit" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="#D9FFFFFF"/>
+      <Setter Property="FontSize" Value="12.5"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="Margin" Value="0,0,0,7"/>
+    </Style>
+    <Style x:Key="Body" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="#B3FFFFFF"/>
+      <Setter Property="FontSize" Value="12.5"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="Margin" Value="0,0,0,8"/>
+    </Style>
+  </Window.Resources>
+
+  <Border x:Name="DRoot" Margin="18" CornerRadius="22" Background="#F7141416" BorderBrush="#26FFFFFF" BorderThickness="1">
+    <Border.Effect>
+      <DropShadowEffect BlurRadius="30" ShadowDepth="4" Opacity="0.55" Color="Black"/>
+    </Border.Effect>
+    <ScrollViewer x:Name="AScroll" VerticalScrollBarVisibility="Auto" Focusable="False">
+    <StackPanel Margin="28,22,28,24">
+      <Grid x:Name="DTitleBar" Background="Transparent" Cursor="SizeAll">
+        <StackPanel>
+          <TextBlock Text="Sapa" Foreground="White" FontSize="22" FontWeight="SemiBold" FontFamily="Segoe UI Variable Display, Segoe UI"/>
+          <TextBlock x:Name="AVersion" Foreground="#80FFFFFF" FontSize="12.5"/>
+        </StackPanel>
+        <Button x:Name="AClose" Style="{StaticResource PillBtn}" Content="&#xE711;" HorizontalAlignment="Right" VerticalAlignment="Top"
+                FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11" Padding="9,8" Background="#14FFFFFF"/>
+      </Grid>
+      <TextBlock Style="{StaticResource Body}" Margin="0,12,0,0" Foreground="White" FontSize="13.5"
+                 Text="A little helper at the top of your screen. Sapa means &#x201C;to greet&#x201D; in Indonesian."/>
+      <TextBlock x:Name="AAuthor" Style="{StaticResource Body}"/>
+
+      <TextBlock Text="THANKS TO" Style="{StaticResource Section}"/>
+      <TextBlock Style="{StaticResource Credit}">Weather and air quality by <Hyperlink NavigateUri="https://open-meteo.com/">Open-Meteo.com</Hyperlink> (CC BY 4.0)</TextBlock>
+      <TextBlock Style="{StaticResource Credit}">Backup forecast by <Hyperlink NavigateUri="https://api.met.no/">MET Norway</Hyperlink> (CC BY 4.0)</TextBlock>
+      <TextBlock Style="{StaticResource Credit}">Place names by <Hyperlink NavigateUri="https://www.bigdatacloud.com/">BigDataCloud</Hyperlink>, rough location by <Hyperlink NavigateUri="https://ipwho.is/">ipwho.is</Hyperlink></TextBlock>
+      <TextBlock Style="{StaticResource Credit}"><Hyperlink NavigateUri="https://www.exchangerate-api.com">Rates By Exchange Rate API</Hyperlink></TextBlock>
+      <TextBlock Style="{StaticResource Credit}">Lyrics from <Hyperlink NavigateUri="https://lrclib.net/">LRCLIB</Hyperlink>, a community lyrics database</TextBlock>
+      <TextBlock Style="{StaticResource Credit}">Lyrics Auto-sync uses <Hyperlink NavigateUri="https://github.com/ggml-org/whisper.cpp">whisper.cpp</Hyperlink> and OpenAI's Whisper model (both MIT License)</TextBlock>
+
+      <TextBlock x:Name="APrivacyHead" Text="PRIVACY" Style="{StaticResource Section}"/>
+      <TextBlock Style="{StaticResource Body}" Foreground="White" Text="No account, no ads, no tracking. Sapa only talks to the services above, and only for the features you switched on:"/>
+      <TextBlock Style="{StaticResource Body}" Text="&#x2022;  Weather: your approximate location (about 1 km) goes to the weather and place-name services, or just the city you typed. If Windows Location is off, ipwho.is estimates a rough area from your internet connection."/>
+      <TextBlock Style="{StaticResource Body}" Text="&#x2022;  Lyrics: the title, artist and length of the song that's playing."/>
+      <TextBlock Style="{StaticResource Body}" Text="&#x2022;  Second clock: the two currency codes, for the exchange rate."/>
+      <TextBlock Style="{StaticResource Body}" Text="Everything else stays on your PC: settings and the Shelf list (%LOCALAPPDATA%\Sapa), your lyrics files (Documents\Lyrics), and the downloads, screenshots and camera/mic pop-ups. Lyrics Auto-sync records what your speakers play only while you use it, works it out on your PC, and deletes the recording afterwards."/>
+      <TextBlock Style="{StaticResource Body}" Text="Change any of this in Settings. Uninstalling removes Sapa's own files and settings."/>
+    </StackPanel>
+    </ScrollViewer>
+  </Border>
+</Window>

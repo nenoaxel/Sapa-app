@@ -9,7 +9,7 @@ class IslandSettings
 {
     // DI_DATADIR (testing only) points a test copy at its own settings folder
     public static readonly string DataDir =
-        !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DI_DATADIR")) ? Environment.GetEnvironmentVariable("DI_DATADIR") :
+        !string.IsNullOrEmpty(TestHooks.Env("DI_DATADIR")) ? TestHooks.Env("DI_DATADIR") :
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppInfo.Id);
 
     readonly string path;
@@ -31,6 +31,10 @@ class IslandSettings
         d["glass"] = true;
         d["hideFullscreen"] = true;
         d["lyrics"] = true;
+        d["lyricsOnline"] = true;  // look songs up on LRCLIB (title, artist, length are sent)
+        d["useLocation"] = true;   // weather follows Windows Location / the internet connection's area
+        d["privacyDot"] = true;    // camera / microphone indicator
+        d["welcomed"] = false;     // the first-run welcome has been seen
         d["downloads"] = true;
         d["screenshots"] = true;
         d["airWarn"] = true;
@@ -54,6 +58,8 @@ class IslandSettings
             {
                 foreach (var kv in saved)
                     if (d.ContainsKey(kv.Key)) d[kv.Key] = kv.Value;
+                // someone upgrading has already been using it: no welcome screen for them
+                if (!saved.ContainsKey("welcomed")) d["welcomed"] = true;
                 // earlier versions had a fixed Indonesia clock with an NT$ -> Rupiah rate
                 if (!saved.ContainsKey("homeOn") && saved.ContainsKey("homeZone") && Str("homeZone") != "")
                 {

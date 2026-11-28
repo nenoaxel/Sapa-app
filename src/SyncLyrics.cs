@@ -225,7 +225,7 @@ partial class Island
         syPaste.Visibility = Visibility.Collapsed;
         syTap.Visibility = Visibility.Visible;
         // start the song over so every line gets tapped
-        if (Environment.GetEnvironmentVariable("DI_PREVIEW") != "1")   // tests must not touch the real player
+        if (TestHooks.Env("DI_PREVIEW") != "1")   // tests must not touch the real player
         {
             IslandMedia.SeekTo(0);
             IslandMedia.Play();

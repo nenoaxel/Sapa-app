@@ -1,0 +1,55 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Welcome to Sapa" Width="500" SizeToContent="Height"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen" Topmost="True" ShowInTaskbar="True"
+        FontFamily="Segoe UI Variable Text, Segoe UI">
+  <Window.Resources>
+    %STYLES%
+  </Window.Resources>
+
+  <Border x:Name="DRoot" Margin="18" CornerRadius="22" Background="#F7141416" BorderBrush="#26FFFFFF" BorderThickness="1">
+    <Border.Effect>
+      <DropShadowEffect BlurRadius="30" ShadowDepth="4" Opacity="0.55" Color="Black"/>
+    </Border.Effect>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+    <StackPanel Margin="28,24,28,24">
+      <Grid x:Name="DTitleBar" Background="Transparent" Cursor="SizeAll">
+        <!-- a tiny notch to say hi -->
+        <Border Width="64" Height="20" CornerRadius="10" Background="Black" BorderBrush="#33FFFFFF" BorderThickness="1"
+                HorizontalAlignment="Left">
+          <Ellipse Width="6" Height="6" Fill="{DynamicResource Accent}" HorizontalAlignment="Right" Margin="0,0,8,0"/>
+        </Border>
+      </Grid>
+      <TextBlock Text="Hi, I'm Sapa." Foreground="White" FontSize="24" FontWeight="SemiBold" Margin="0,16,0,0"
+                 FontFamily="Segoe UI Variable Display, Segoe UI"/>
+      <TextBlock Foreground="#B3FFFFFF" FontSize="13.5" TextWrapping="Wrap" Margin="0,6,0,0"
+                 Text="Sapa means &#x201C;to greet&#x201D; in Indonesian. I live at the top of your screen. Hover over me for your music, a focus timer, the weather and more."/>
+      <TextBlock Foreground="#B3FFFFFF" FontSize="13.5" TextWrapping="Wrap" Margin="0,10,0,0"
+                 Text="First, choose what I'm allowed to do. You can change any of this later in Settings."/>
+
+      <TextBlock Text="USES THE INTERNET" Style="{StaticResource Section}"/>
+      <CheckBox x:Name="WUseLocation" Style="{StaticResource Switch}" Content="Weather for where you are"
+                Tag="Sends your approximate location (about 1 km) to a weather service. Off: type a city in Settings instead."/>
+      <CheckBox x:Name="WLyricsOnline" Style="{StaticResource Switch}" Content="Find song lyrics"
+                Tag="Sends the song's title, artist and length to LRCLIB, a free lyrics database."/>
+
+      <TextBlock Text="STAYS ON YOUR PC" Style="{StaticResource Section}"/>
+      <CheckBox x:Name="WDownloads" Style="{StaticResource Switch}" Content="Pop up finished downloads"
+                Tag="Notices new files in your Downloads folder."/>
+      <CheckBox x:Name="WShots" Style="{StaticResource Switch}" Content="Pop up new screenshots"
+                Tag="Notices new pictures in Pictures\Screenshots."/>
+      <CheckBox x:Name="WPrivDot" Style="{StaticResource Switch}" Content="Camera and microphone indicator"
+                Tag="Shows a dot while an app is using them, read from Windows' own records."/>
+      <CheckBox x:Name="WStartup" Style="{StaticResource Switch}" Content="Start with Windows"
+                Tag="Opens when you sign in, and comes back if it ever stops."/>
+
+      <Grid Margin="0,14,0,0">
+        <Button x:Name="WPrivacy" Style="{StaticResource PillBtn}" Content="Privacy note" HorizontalAlignment="Left"
+                Background="Transparent" Foreground="#B3FFFFFF" FontWeight="Normal" Padding="4,6"/>
+        <Button x:Name="WStart" Style="{StaticResource PillBtn}" Content="Get started" HorizontalAlignment="Right" MinWidth="120"/>
+      </Grid>
+    </StackPanel>
+    </ScrollViewer>
+  </Border>
+</Window>

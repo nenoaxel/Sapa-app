@@ -157,12 +157,23 @@ partial class Island
     void PollWeather()
     {
         if (wxBusy || DateTime.Now < wxNext) return;
-        wxBusy = true;
         string city = settings.Str("city"), unit = settings.Str("tempUnit");
+        bool useLocation = settings.Bool("useLocation");
+        if (city.Trim() == "" && !useLocation)
+        {
+            // location is off and no city chosen: nothing to look up
+            wx = null;
+            PwCity.Text = "Weather";
+            PwDesc.Text = "Choose a city in Settings";
+            PwTemp.Text = "--"; PwHiLo.Text = ""; PwHours.Children.Clear();
+            wxNext = DateTime.Now.AddMinutes(1);
+            return;
+        }
+        wxBusy = true;
         ThreadPool.QueueUserWorkItem(delegate
         {
             WeatherResult r = null;
-            try { r = IslandWeather.Fetch(city, unit); } catch { }
+            try { r = IslandWeather.Fetch(city, unit, useLocation); } catch { }
             win.Dispatcher.BeginInvoke(new Action(delegate
             {
                 wxBusy = false;
@@ -443,6 +454,14 @@ partial class Island
     Window settingsWin;
     Dictionary<string, FrameworkElement> sf;
 
+    // switches in the Settings window: setting key -> switch name
+    static readonly Tuple<string, string>[] SwitchKeys =
+    {
+        Tuple.Create("lyrics", "SLyrics"), Tuple.Create("lyricsOnline", "SLyricsOnline"), Tuple.Create("downloads", "SDownloads"),
+        Tuple.Create("screenshots", "SShots"), Tuple.Create("privacyDot", "SPrivDot"), Tuple.Create("airWarn", "SAirWarn"),
+        Tuple.Create("useLocation", "SUseLocation")
+    };
+
     void OpenSettings()
     {
         if (settingsWin != null && settingsWin.IsVisible) { settingsWin.Activate(); return; }
@@ -454,7 +473,8 @@ partial class Island
         sf = new Dictionary<string, FrameworkElement>();
         foreach (var n in new[] { "SRoot", "STitleBar", "SClose", "SGlass", "SHideFs", "SAccent", "SCity", "SUnitC", "SUnitF",
                                   "SFocus", "SShort", "SLong", "SStartup", "SWidgets", "SNowPlaying", "SError", "SCancel", "SSave",
-                                  "SHomeOn", "SHomeBox", "SHomeLabel", "SHomeCur", "SHomeTz" })
+                                  "SHomeOn", "SHomeBox", "SHomeLabel", "SHomeCur", "SHomeTz", "SAbout",
+                                  "SLyrics", "SLyricsOnline", "SDownloads", "SShots", "SPrivDot", "SAirWarn", "SUseLocation" })
             sf[n] = sw.FindName(n) as FrameworkElement;
         if (Math.Abs(islandScale - 1.0) > 0.01) sf["SRoot"].LayoutTransform = new ScaleTransform(islandScale, islandScale);
         // the desktop widgets and Now Playing card aren't part of this version
@@ -466,6 +486,7 @@ partial class Island
         ((CheckBox)sf["SGlass"]).IsChecked = settings.Bool("glass");
         ((CheckBox)sf["SHideFs"]).IsChecked = settings.Bool("hideFullscreen");
         ((CheckBox)sf["SAccent"]).IsChecked = settings.Bool("syncAccent");
+        foreach (var p in SwitchKeys) ((CheckBox)sf[p.Item2]).IsChecked = settings.Bool(p.Item1);
         ((CheckBox)sf["SStartup"]).IsChecked = IslandTask.IsEnabled();
         ((TextBox)sf["SCity"]).Text = settings.Str("city");
         ((RadioButton)sf["SUnitF"]).IsChecked = settings.Str("tempUnit") == "F";
@@ -494,6 +515,7 @@ partial class Island
         sf["STitleBar"].MouseLeftButtonDown += delegate { try { settingsWin.DragMove(); } catch { } };
         ((Button)sf["SClose"]).Click += delegate { settingsWin.Close(); };
         ((Button)sf["SCancel"]).Click += delegate { settingsWin.Close(); };
+        ((Button)sf["SAbout"]).Click += delegate { Safe(OpenAbout); };
         save.Click += delegate { SaveSettingsWindow(); };
         sw.KeyDown += delegate (object s, KeyEventArgs e)
         {
@@ -533,7 +555,9 @@ partial class Island
             }
 
             // on/off settings: apply only the ones that changed
-            foreach (var p in new[] { Tuple.Create("glass", "SGlass"), Tuple.Create("hideFullscreen", "SHideFs"), Tuple.Create("syncAccent", "SAccent") })
+            var toggles = new List<Tuple<string, string>> { Tuple.Create("glass", "SGlass"), Tuple.Create("hideFullscreen", "SHideFs"), Tuple.Create("syncAccent", "SAccent") };
+            toggles.AddRange(SwitchKeys);
+            foreach (var p in toggles)
             {
                 bool on = ((CheckBox)sf[p.Item2]).IsChecked == true;
                 if (on != settings.Bool(p.Item1)) { settings.Set(p.Item1, on); Safe(() => ApplySetting(p.Item1, on)); }

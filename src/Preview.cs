@@ -185,6 +185,24 @@ partial class Island
                     return;
                 }
                 if (step == 1 && Environment.GetEnvironmentVariable("DI_FORCEPLAY") == "1") { playing = true; ApplyPlayState(); }
+                if (Environment.GetEnvironmentVariable("DI_PREVIEW_DIALOGS") == "1")
+                {
+                    // pictures of the welcome, About and Settings windows, then what the welcome changed
+                    if (step == 1) OpenWelcome();
+                    else if (step == 2) { RenderWindow(welcomeWin, "welcome"); }
+                    else if (step == 3) { Program.Event("test: pressing Get started"); ((Button)welcomeWin.FindName("WStart")).RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent)); }
+                    else if (step == 4) OpenAbout(true);
+                    else if (step == 5) { RenderWindow(aboutWin, "about"); aboutWin.Close(); OpenSettings(); }
+                    else if (step == 6) { RenderWindow(settingsWin, "settings"); settingsWin.Close(); }
+                    else if (step == 7)
+                    {
+                        t.Stop();
+                        File.WriteAllText(Path.Combine(Program.ExeDir, "preview-status.txt"),
+                            "welcomed: " + settings.Bool("welcomed") + "  useLocation: " + settings.Bool("useLocation") +
+                            "  lyricsOnline: " + settings.Bool("lyricsOnline") + "  menu items: " + IslandBorder.ContextMenu.Items.Count + "\n");
+                    }
+                    return;
+                }
                 if (Environment.GetEnvironmentVariable("DI_PREVIEW_SETTINGS") == "1")
                 {
                     if (step == 1) OpenSettings();
@@ -242,6 +260,19 @@ partial class Island
         var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
         enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(rtb));
         using (var fs = File.Create(Path.Combine(Program.ExeDir, "render-step" + step + ".png"))) enc.Save(fs);
+    }
+
+    void RenderWindow(Window w, string name)
+    {
+        var el = (FrameworkElement)w.Content;
+        var rtb = new System.Windows.Media.Imaging.RenderTargetBitmap((int)(el.ActualWidth + 40), (int)(el.ActualHeight + 40), 96, 96, PixelFormats.Pbgra32);
+        var bg = new DrawingVisual();
+        using (var dc = bg.RenderOpen()) dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0x50, 0x58, 0x66)), null, new Rect(0, 0, el.ActualWidth + 40, el.ActualHeight + 40));
+        rtb.Render(bg);
+        rtb.Render(el);
+        var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
+        enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(rtb));
+        using (var fs = File.Create(Path.Combine(Program.ExeDir, "render-" + name + ".png"))) enc.Save(fs);
     }
 
     void SaveTestStep(int step, DispatcherTimer t)

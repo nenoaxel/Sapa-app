@@ -50,7 +50,7 @@ static class Program
         // Draw on the CPU: for a window this small it's just as smooth, and it skips the graphics
         // driver's large memory reservation (measured: ~90 MB instead of ~240 MB, CPU no higher).
         // DI_GPU=1 switches back to GPU drawing.
-        if (Environment.GetEnvironmentVariable("DI_GPU") != "1")
+        if (TestHooks.Env("DI_GPU") != "1")
             System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
         AppsEntry.Update();
         ThreadPool.QueueUserWorkItem(delegate { Migration.MoveStartupTask(); });
@@ -153,7 +153,7 @@ static class AppsEntry
 
     public static void Update()
     {
-        if (Environment.GetEnvironmentVariable("DI_PREVIEW") == "1") return;   // test copies leave it alone
+        if (TestHooks.Env("DI_PREVIEW") == "1") return;   // test copies leave it alone
         try
         {
             using (var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(Root + AppInfo.Id))
@@ -209,7 +209,7 @@ static class Migration
     // settings, shelf, cached lyrics, accent backup, exchange rate: copied once (the old folder stays as it was)
     public static void CopyOldData()
     {
-        if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DI_DATADIR"))) return;
+        if (!string.IsNullOrEmpty(TestHooks.Env("DI_DATADIR"))) return;
         string oldDir = Local(AppInfo.OldId), newDir = Local(AppInfo.Id);
         if (Directory.Exists(newDir) || !Directory.Exists(oldDir)) return;
         try
@@ -229,7 +229,7 @@ static class Migration
     // replace the old "Dynamic Island" startup task with "Sapa", keeping it on or off as it was
     public static void MoveStartupTask()
     {
-        if (Environment.GetEnvironmentVariable("DI_PREVIEW") == "1") return;
+        if (TestHooks.Env("DI_PREVIEW") == "1") return;
         try
         {
             bool oldExists, oldOn = IslandTask.IsEnabled(AppInfo.OldTask, out oldExists);

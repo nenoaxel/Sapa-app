@@ -200,7 +200,7 @@ partial class Island
         syHelp.Text = "Listening to the song. Keep other sounds quiet; closing this window cancels.";
         syCount.Text = "";
 
-        string testWav = Environment.GetEnvironmentVariable("DI_PREVIEW_AUTOSYNC_WAV");
+        string testWav = TestHooks.Env("DI_PREVIEW_AUTOSYNC_WAV");
         if (!string.IsNullOrEmpty(testWav)) { RunWhisper(null, testWav, 0); return; }
 
         IslandMedia.SeekTo(0);

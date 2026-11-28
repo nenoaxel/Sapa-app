@@ -14,6 +14,7 @@ static class AppInfo
 {
     public const string Name = "Sapa";
     public const string Version = "0.9.0";                     // pre-release until the public launch
+    public const string Author = "nenoaxel";                   // shown in About
     public const string Id = "Sapa";                           // data folder, task, Apps entry, mutexes
     public const string UserAgent = Name + "/" + Version + " (Windows desktop app)";
 

@@ -156,7 +156,10 @@ partial class Island
         fsTimer.Start();
         volTimer.Start();
         win.Show();
-        if (Environment.GetEnvironmentVariable("DI_PREVIEW") == "1") StartPreview();
+        if (!Welcomed) win.Dispatcher.BeginInvoke(new Action(() => Safe(OpenWelcome)), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+#if SAPA_TEST
+        if (TestHooks.Env("DI_PREVIEW") == "1") StartPreview();
+#endif
     }
 
     static void Safe(Action a) { try { a(); } catch (Exception ex) { Program.Log(ex.ToString()); } }
@@ -166,12 +169,12 @@ partial class Island
         tick++;
         UpdateClock();
         WatchScreens();
-        PollPrivacy();
+        if (Welcomed) PollPrivacy();
         UpdateHome();
         if (settings.Bool("glass")) UpdateGlassArea();
         if (tick % 2 == 0) { RequestMedia(); UpdateStats(); }
         if (tick % 5 == 0) UpdateTheme(false);
-        PollWeather();
+        if (Welcomed) PollWeather();
         UpdateDayPage();
         // re-assert top-most every so often (taskbar / other overlays can bump it)
         if (tick % 10 == 0 && !isExpanded) { win.Topmost = false; win.Topmost = true; }
@@ -715,9 +718,7 @@ partial class Island
     }
 
     // ================================================================ right-click menu
-    readonly List<MenuItem> toggleItems = new List<MenuItem>();
-    MenuItem miStart;
-
+    // Quick actions only; every on/off option lives in the Settings window.
     void ApplySetting(string key, bool on)
     {
         switch (key)
@@ -726,69 +727,38 @@ partial class Island
             case "glass": SetGlass(on); break;
             case "hideFullscreen": if (!on) SetHidden(false); break;
             case "lyrics": UpdateLyricMode(); break;
+            case "lyricsOnline": ReloadLyrics(); break;                       // look the current song up again
+            case "useLocation": wxNext = DateTime.MinValue; break;            // refetch the weather
+            case "privacyDot": if (!on && privOn) ApplyPrivacy(new List<PrivacyUse>()); break;
         }
     }
 
-    MenuItem NewToggle(string header, string key)
-    {
-        var mi = new MenuItem { Header = header, IsCheckable = true, IsChecked = settings.Bool(key), Tag = key };
-        mi.Click += delegate
-        {
-            Safe(() =>
-            {
-                settings.Set(key, mi.IsChecked);
-                settings.Save();
-                ApplySetting(key, mi.IsChecked);
-            });
-        };
-        toggleItems.Add(mi);
-        return mi;
-    }
-
-    void SyncMenuChecks()
-    {
-        foreach (var mi in toggleItems) mi.IsChecked = settings.Bool((string)mi.Tag);
-        miStart.IsChecked = IslandTask.IsEnabled();
-    }
+    void SyncMenuChecks() { }
 
     void BuildMenu()
     {
         var menu = new ContextMenu();
-        var miSettings = new MenuItem { Header = "Settings...", FontWeight = FontWeights.SemiBold };
-        miSettings.Click += delegate { Safe(OpenSettings); };
-        menu.Items.Add(miSettings);
+        Func<string, Action, MenuItem> item = (header, act) =>
+        {
+            var mi = new MenuItem { Header = header };
+            mi.Click += delegate { Safe(act); };
+            menu.Items.Add(mi);
+            return mi;
+        };
+        item("Settings...", OpenSettings).FontWeight = FontWeights.SemiBold;
         menu.Items.Add(new Separator());
-        menu.Items.Add(NewToggle("Glass effect", "glass"));
-        menu.Items.Add(NewToggle("Hide during full-screen apps", "hideFullscreen"));
-        menu.Items.Add(NewToggle("Show lyrics in the notch", "lyrics"));
-        menu.Items.Add(NewToggle("Pop up finished downloads", "downloads"));
-        menu.Items.Add(NewToggle("Pop up new screenshots", "screenshots"));
-        menu.Items.Add(NewToggle("Warn about bad air quality", "airWarn"));
-        var miSync = new MenuItem { Header = "Sync lyrics for this song..." };
-        miSync.Click += delegate { Safe(OpenSyncLyrics); };
-        menu.Items.Add(miSync);
-        var miLyrics = new MenuItem { Header = "Open lyrics folder" };
-        miLyrics.Click += delegate { Safe(OpenLyricsFolder); };
-        menu.Items.Add(miLyrics);
-        menu.Items.Add(NewToggle("Sync Windows accent color", "syncAccent"));
+        item("Sync lyrics for this song...", OpenSyncLyrics);
+        item("Open lyrics folder", OpenLyricsFolder);
+        item("Match wallpaper colors now", () => UpdateTheme(true));
         menu.Items.Add(new Separator());
-        var miTheme = new MenuItem { Header = "Match wallpaper colors now" };
-        miTheme.Click += delegate { Safe(() => UpdateTheme(true)); };
-        menu.Items.Add(miTheme);
-        miStart = new MenuItem { Header = "Start with Windows", IsCheckable = true };
-        miStart.IsChecked = IslandTask.IsEnabled();
-        miStart.Click += delegate { Safe(() => IslandTask.SetEnabled(miStart.IsChecked)); };
-        menu.Items.Add(miStart);
-        menu.Items.Add(new Separator());
-        var miClose = new MenuItem { Header = "Close " + AppInfo.Name };
-        miClose.Click += delegate
+        item("About " + AppInfo.Name, OpenAbout);
+        item("Close " + AppInfo.Name, () =>
         {
             // tell the keeper this was on purpose, so it doesn't relaunch until the next sign-in
             try { File.WriteAllText(Path.Combine(IslandSettings.DataDir, "user-closed.flag"), DateTime.Now.ToString("s")); } catch { }
             Program.Event("closed from the menu");
             Application.Current.Shutdown();
-        };
-        menu.Items.Add(miClose);
+        });
         menu.Closed += delegate { leaveTimer.Start(); };
         IslandBorder.ContextMenu = menu;
     }

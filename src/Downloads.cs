@@ -38,7 +38,7 @@ partial class Island
 
     void BuildDownloads()
     {
-        string dir = Environment.GetEnvironmentVariable("DI_DOWNLOADSDIR");   // testing only
+        string dir = TestHooks.Env("DI_DOWNLOADSDIR");   // testing only
         if (string.IsNullOrEmpty(dir)) dir = DownloadsFolder();
         if (!Directory.Exists(dir)) return;
         dlWatch = new FileSystemWatcher(dir) { IncludeSubdirectories = false, NotifyFilter = NotifyFilters.FileName | NotifyFilters.Size };
@@ -85,7 +85,7 @@ partial class Island
         DateTime last;
         if (dlSeen.TryGetValue(path, out last) && (DateTime.Now - last).TotalSeconds < 30) return;
         dlSeen[path] = DateTime.Now;
-        if (!settings.Bool("downloads")) return;
+        if (!Welcomed || !settings.Bool("downloads")) return;
         lastDownloadAt = DateTime.Now;
         AddToShelf(new[] { path });
         ShowHud("", accent, Path.GetFileName(path), null, SizeText(size), null, 4000);

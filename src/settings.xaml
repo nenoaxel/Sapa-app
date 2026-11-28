@@ -139,6 +139,28 @@
         </Setter.Value>
       </Setter>
     </Style>
+    <!-- slim dark scrollbar (the default light one clashes with the dark windows) -->
+    <Style TargetType="ScrollBar">
+      <Setter Property="Width" Value="10"/>
+      <Setter Property="MinWidth" Value="10"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ScrollBar">
+            <Track x:Name="PART_Track" IsDirectionReversed="True" Margin="0,14,3,14">
+              <Track.Thumb>
+                <Thumb>
+                  <Thumb.Template>
+                    <ControlTemplate TargetType="Thumb">
+                      <Border Background="#40FFFFFF" CornerRadius="3" Width="6" HorizontalAlignment="Right"/>
+                    </ControlTemplate>
+                  </Thumb.Template>
+                </Thumb>
+              </Track.Thumb>
+            </Track>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
     <Style x:Key="Section" TargetType="TextBlock">
       <Setter Property="FontSize" Value="11"/>
       <Setter Property="FontWeight" Value="Bold"/>
@@ -175,7 +197,23 @@
       <CheckBox x:Name="SAccent" Style="{StaticResource Switch}" Content="Match Windows accent color"
                 Tag="Start menu and taskbar highlights follow your wallpaper."/>
 
+      <TextBlock Text="NOTCH" Style="{StaticResource Section}"/>
+      <CheckBox x:Name="SLyrics" Style="{StaticResource Switch}" Content="Show lyrics in the notch"
+                Tag="The current line replaces the clock while a song plays."/>
+      <CheckBox x:Name="SLyricsOnline" Style="{StaticResource Switch}" Content="Find lyrics online"
+                Tag="Sends the song's title, artist and length to LRCLIB, a free lyrics database. Your own .lrc files work either way."/>
+      <CheckBox x:Name="SDownloads" Style="{StaticResource Switch}" Content="Pop up finished downloads"
+                Tag="Watches your Downloads folder and puts new files on the Shelf."/>
+      <CheckBox x:Name="SShots" Style="{StaticResource Switch}" Content="Pop up new screenshots"
+                Tag="Watches Pictures\Screenshots and puts new screenshots on the Shelf."/>
+      <CheckBox x:Name="SPrivDot" Style="{StaticResource Switch}" Content="Camera and microphone indicator"
+                Tag="A dot while an app uses them. Read from Windows; nothing leaves your PC."/>
+      <CheckBox x:Name="SAirWarn" Style="{StaticResource Switch}" Content="Warn about bad air quality"
+                Tag="A pop-up once a day when the air turns unhealthy."/>
+
       <TextBlock Text="WEATHER" Style="{StaticResource Section}"/>
+      <CheckBox x:Name="SUseLocation" Style="{StaticResource Switch}" Content="Use my location"
+                Tag="Your approximate location (about 1 km) goes to the weather service. Off: only the city below is used."/>
       <Grid>
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*"/>
@@ -184,7 +222,7 @@
         <StackPanel>
           <TextBlock Text="City" Style="{StaticResource Label}"/>
           <TextBox x:Name="SCity" Style="{StaticResource Field}"/>
-          <TextBlock Text="Leave empty to follow your location (Windows Location)." FontSize="11.5" Foreground="#80FFFFFF" Margin="0,5,0,0"/>
+          <TextBlock Text="Leave empty to follow your location." FontSize="11.5" Foreground="#80FFFFFF" Margin="0,5,0,0"/>
         </StackPanel>
         <StackPanel Grid.Column="1" Margin="16,0,0,0">
           <TextBlock Text="Units" Style="{StaticResource Label}"/>
@@ -244,10 +282,14 @@
                 Tag="Large album-art card on the desktop."/>
 
       <TextBlock x:Name="SError" Foreground="#FFFF6B6B" FontSize="12" Margin="0,4,0,0" Visibility="Collapsed" TextWrapping="Wrap"/>
-      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+      <Grid Margin="0,14,0,0">
+      <Button x:Name="SAbout" Style="{StaticResource PillBtn}" Content="About Sapa" HorizontalAlignment="Left" Background="Transparent"
+              Foreground="#B3FFFFFF" FontWeight="Normal" Padding="4,6"/>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
         <Button x:Name="SCancel" Style="{StaticResource PillBtn}" Content="Cancel"/>
         <Button x:Name="SSave" Style="{StaticResource PillBtn}" Content="Save" Margin="10,0,0,0" MinWidth="88"/>
       </StackPanel>
+      </Grid>
     </StackPanel>
     </ScrollViewer>
   </Border>

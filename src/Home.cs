@@ -81,7 +81,7 @@ partial class Island
         string from = LocalCurrency, to = HomeCurrency, key = from + ">" + to;
         if (to == "" || from == "") { PdRate.Text = ""; return; }
         PdRate.Text = rate > 0 && rateKey == key ? Money(from, 100) + " = " + Money(to, rate * 100) : "";
-        if (!rateBusy && (DateTime.Now >= rateNext || rateKey != key)) FetchRate(from, to);
+        if (Welcomed && !rateBusy && (DateTime.Now >= rateNext || rateKey != key)) FetchRate(from, to);
     }
 
     // "NT$100", "Rp 55.427", "€9", "$3.15": the currency's own symbol and number style

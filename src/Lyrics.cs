@@ -29,6 +29,7 @@ class LyricsResult
     public List<LyricLine> Lines;   // synced lines, or null
     public bool Instrumental;
     public bool PlainOnly;           // lyrics exist but without timing
+    public bool Offline;             // not looked up: online lyrics are off
 }
 
 static class IslandLyrics
@@ -37,7 +38,7 @@ static class IslandLyrics
 
     // your own .lrc files win over the database; DI_LYRICSDIR (testing only) points elsewhere
     public static readonly string UserDir =
-        !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DI_LYRICSDIR")) ? Environment.GetEnvironmentVariable("DI_LYRICSDIR") :
+        !string.IsNullOrEmpty(TestHooks.Env("DI_LYRICSDIR")) ? TestHooks.Env("DI_LYRICSDIR") :
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Lyrics");
 
     static string Norm(string s) { return Regex.Replace((s ?? "").ToLowerInvariant(), @"[^\p{L}\p{N}]", ""); }
@@ -57,7 +58,7 @@ static class IslandLyrics
         return best;
     }
 
-    public static LyricsResult Fetch(string title, string artist, double durSec)
+    public static LyricsResult Fetch(string title, string artist, double durSec, bool online)
     {
         try
         {
@@ -82,6 +83,7 @@ static class IslandLyrics
         }
         catch { }
 
+        if (!online) return new LyricsResult { Offline = true };   // online lookups switched off in Settings
         ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
         var js = new JavaScriptSerializer();
         Dictionary<string, object> hit = null;
@@ -268,10 +270,11 @@ partial class Island
         UpdateLyricMode();
         string title = s.Title, artist = s.Artist;
         double dur = s.End.TotalSeconds;
+        bool online = Welcomed && settings.Bool("lyricsOnline");
         ThreadPool.QueueUserWorkItem(delegate
         {
             LyricsResult r = null;
-            try { r = IslandLyrics.Fetch(title, artist, dur); } catch { }
+            try { r = IslandLyrics.Fetch(title, artist, dur, online); } catch { }
             win.Dispatcher.BeginInvoke(new Action(delegate
             {
                 if (lyricKey != key) return;   // the song changed meanwhile
@@ -279,6 +282,7 @@ partial class Island
                 else if (r.Instrumental) lyricStatus = "♪  Instrumental";
                 else if (r.Lines != null && r.Lines.Count > 0) { lyrics = r.Lines; lyricStatus = null; }
                 else if (r.PlainOnly) lyricStatus = "Lyrics for this song aren't time-synced";
+                else if (r.Offline) lyricStatus = "Online lyrics are off. Turn them on in Settings, or add a .lrc file";
                 else lyricStatus = "No lyrics found. Add a .lrc file to Documents\\Lyrics";
                 lyricIdx = -2;
                 Safe(RenderLyricPage);

@@ -40,7 +40,7 @@ static class IslandWeather
         return m != null && m.TryGetValue(k, out v) && v != null ? v.ToString() : "";
     }
 
-    public static WeatherResult Fetch(string city, string unit)
+    public static WeatherResult Fetch(string city, string unit, bool useLocation)
     {
         ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
         var js = new JavaScriptSerializer();
@@ -60,7 +60,7 @@ static class IslandWeather
                 }
             }
 
-            if (double.IsNaN(lat))
+            if (double.IsNaN(lat) && useLocation)
             {
                 try
                 {
@@ -91,12 +91,13 @@ static class IslandWeather
                 catch { lat = double.NaN; }
             }
 
-            if (double.IsNaN(lat))
+            if (double.IsNaN(lat) && useLocation)
             {
                 var ip = js.DeserializeObject(wc.DownloadString("https://ipwho.is/")) as Dictionary<string, object>;
                 lat = D(ip["latitude"]); lon = D(ip["longitude"]); name = S(ip, "city");
             }
 
+            if (double.IsNaN(lat)) throw new Exception("no location");   // city not found and location is off
             // Open-Meteo first; if its server doesn't answer, MET Norway (also free, no key)
             WeatherResult r;
             try { r = OpenMeteo(lat, lon, name, unit); }
