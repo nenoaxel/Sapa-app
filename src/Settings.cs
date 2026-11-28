@@ -35,6 +35,7 @@ class IslandSettings
         d["useLocation"] = true;   // weather follows Windows Location / the internet connection's area
         d["privacyDot"] = true;    // camera / microphone indicator
         d["welcomed"] = false;     // the first-run welcome has been seen
+        d["tipsLeft"] = 3;         // how many more times the notch shows its "how to use me" tip
         d["downloads"] = true;
         d["screenshots"] = true;
         d["airWarn"] = true;
@@ -60,6 +61,7 @@ class IslandSettings
                     if (d.ContainsKey(kv.Key)) d[kv.Key] = kv.Value;
                 // someone upgrading has already been using it: no welcome screen for them
                 if (!saved.ContainsKey("welcomed")) d["welcomed"] = true;
+                if (!saved.ContainsKey("tipsLeft")) d["tipsLeft"] = 0;
                 // earlier versions had a fixed Indonesia clock with an NT$ -> Rupiah rate
                 if (!saved.ContainsKey("homeOn") && saved.ContainsKey("homeZone") && Str("homeZone") != "")
                 {

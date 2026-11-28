@@ -12,8 +12,13 @@
     <Border.Effect>
       <DropShadowEffect BlurRadius="30" ShadowDepth="4" Opacity="0.55" Color="Black"/>
     </Border.Effect>
+    <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
     <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-    <StackPanel Margin="28,24,28,24">
+    <StackPanel Margin="28,24,28,4">
       <Grid x:Name="DTitleBar" Background="Transparent" Cursor="SizeAll">
         <!-- a tiny notch to say hi -->
         <Border Width="64" Height="20" CornerRadius="10" Background="Black" BorderBrush="#33FFFFFF" BorderThickness="1"
@@ -25,7 +30,11 @@
                  FontFamily="Segoe UI Variable Display, Segoe UI"/>
       <TextBlock Foreground="#B3FFFFFF" FontSize="13.5" TextWrapping="Wrap" Margin="0,6,0,0"
                  Text="Sapa means &#x201C;to greet&#x201D; in Indonesian. I live at the top of your screen. Hover over me for your music, a focus timer, the weather and more."/>
-      <TextBlock Foreground="#B3FFFFFF" FontSize="13.5" TextWrapping="Wrap" Margin="0,10,0,0"
+      <Border Background="#14FFFFFF" CornerRadius="12" Padding="14,10" Margin="0,12,0,0">
+        <TextBlock Foreground="White" FontSize="13" TextWrapping="Wrap"
+                   Text="Hover over me to open. Scroll or swipe sideways for more pages. Right-click me anytime for Settings."/>
+      </Border>
+      <TextBlock Foreground="#B3FFFFFF" FontSize="13.5" TextWrapping="Wrap" Margin="0,12,0,0"
                  Text="First, choose what I'm allowed to do. You can change any of this later in Settings."/>
 
       <TextBlock Text="USES THE INTERNET" Style="{StaticResource Section}"/>
@@ -43,13 +52,14 @@
                 Tag="Shows a dot while an app is using them, read from Windows' own records."/>
       <CheckBox x:Name="WStartup" Style="{StaticResource Switch}" Content="Start with Windows"
                 Tag="Opens when you sign in, and comes back if it ever stops."/>
-
-      <Grid Margin="0,14,0,0">
-        <Button x:Name="WPrivacy" Style="{StaticResource PillBtn}" Content="Privacy note" HorizontalAlignment="Left"
-                Background="Transparent" Foreground="#B3FFFFFF" FontWeight="Normal" Padding="4,6"/>
-        <Button x:Name="WStart" Style="{StaticResource PillBtn}" Content="Get started" HorizontalAlignment="Right" MinWidth="120"/>
-      </Grid>
     </StackPanel>
     </ScrollViewer>
+    <!-- always visible, even when the list above has to scroll on a small screen -->
+    <Grid Grid.Row="1" Margin="28,12,28,20">
+      <Button x:Name="WPrivacy" Style="{StaticResource PillBtn}" Content="Privacy note" HorizontalAlignment="Left"
+              Background="Transparent" Foreground="#B3FFFFFF" FontWeight="Normal" Padding="4,6"/>
+      <Button x:Name="WStart" Style="{StaticResource PillBtn}" Content="Get started" HorizontalAlignment="Right" MinWidth="120"/>
+    </Grid>
+    </Grid>
   </Border>
 </Window>

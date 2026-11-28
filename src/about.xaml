@@ -59,6 +59,10 @@
       <TextBlock Style="{StaticResource Body}" Text="&#x2022;  Second clock: the two currency codes, for the exchange rate."/>
       <TextBlock Style="{StaticResource Body}" Text="Everything else stays on your PC: settings and the Shelf list (%LOCALAPPDATA%\Sapa), your lyrics files (Documents\Lyrics), and the downloads, screenshots and camera/mic pop-ups. Lyrics Auto-sync records what your speakers play only while you use it, works it out on your PC, and deletes the recording afterwards."/>
       <TextBlock Style="{StaticResource Body}" Text="Change any of this in Settings. Uninstalling removes Sapa's own files and settings."/>
+
+      <TextBlock Text="SOMETHING WRONG?" Style="{StaticResource Section}"/>
+      <TextBlock Style="{StaticResource Body}" Text="Copy a short report of your PC setup and Sapa's recent log, then paste it into a message along with what happened. It doesn't include your location, songs or files."/>
+      <Button x:Name="ADiag" Style="{StaticResource PillBtn}" Content="Copy diagnostics" HorizontalAlignment="Left" Margin="0,2,0,0"/>
     </StackPanel>
     </ScrollViewer>
   </Border>

@@ -372,6 +372,11 @@
           <StackPanel x:Name="Dots" Orientation="Horizontal" HorizontalAlignment="Center"
                       VerticalAlignment="Bottom" Margin="0,0,0,8" Background="Transparent"/>
 
+          <!-- first-use tip (the first few times the notch opens) -->
+          <TextBlock x:Name="TipTag" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,3,0,0"
+                     FontSize="10" Opacity="0" IsHitTestVisible="False" Foreground="#CCFFFFFF"
+                     Text="Scroll for more pages  ·  Right-click for Settings"/>
+
           <!-- which app is using the camera / mic -->
           <TextBlock x:Name="PrivTag" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,3,0,0"
                      FontSize="10" FontWeight="SemiBold" Opacity="0" IsHitTestVisible="False"

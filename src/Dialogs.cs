@@ -73,7 +73,9 @@ partial class Island
                 wxNext = DateTime.MinValue;
                 Expand();
                 leaveTimer.Stop();
-                leaveTimer.Start();
+                var hello = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
+                hello.Tick += delegate { hello.Stop(); if (isExpanded && !CursorOverIsland()) Collapse(); };
+                hello.Start();
             });
         };
         w.KeyDown += delegate (object s, KeyEventArgs e) { if (e.Key == Key.Enter) start.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent)); };
@@ -102,6 +104,7 @@ partial class Island
             ((TextBlock)w.FindName("ASupport")).Visibility = Visibility.Visible;
         }
         ((Button)w.FindName("AClose")).Click += delegate { w.Close(); };
+        ((Button)w.FindName("ADiag")).Click += delegate { Safe(() => CopyDiagnostics(w)); };
         w.KeyDown += delegate (object s, KeyEventArgs e) { if (e.Key == Key.Escape) w.Close(); };
         if (privacy)
             w.ContentRendered += delegate { ((FrameworkElement)w.FindName("APrivacyHead")).BringIntoView(new Rect(0, 0, 1, 400)); };

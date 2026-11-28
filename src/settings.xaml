@@ -178,8 +178,13 @@
     <Border.Effect>
       <DropShadowEffect BlurRadius="30" ShadowDepth="4" Opacity="0.55" Color="Black"/>
     </Border.Effect>
+    <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
     <ScrollViewer x:Name="SScroll" VerticalScrollBarVisibility="Auto" Focusable="False">
-    <StackPanel Margin="26,20,26,22">
+    <StackPanel Margin="26,20,26,4">
       <Grid x:Name="STitleBar" Background="Transparent" Cursor="SizeAll">
         <StackPanel>
           <TextBlock Text="Sapa" Foreground="White" FontSize="19" FontWeight="SemiBold"/>
@@ -281,8 +286,12 @@
       <CheckBox x:Name="SNowPlaying" Style="{StaticResource Switch}" Content="Now Playing card"
                 Tag="Large album-art card on the desktop."/>
 
-      <TextBlock x:Name="SError" Foreground="#FFFF6B6B" FontSize="12" Margin="0,4,0,0" Visibility="Collapsed" TextWrapping="Wrap"/>
-      <Grid Margin="0,14,0,0">
+    </StackPanel>
+    </ScrollViewer>
+    <!-- always visible, even when the settings above have to scroll on a small screen -->
+    <StackPanel Grid.Row="1" Margin="26,8,26,20">
+      <TextBlock x:Name="SError" Foreground="#FFFF6B6B" FontSize="12" Margin="0,0,0,8" Visibility="Collapsed" TextWrapping="Wrap"/>
+      <Grid>
       <Button x:Name="SAbout" Style="{StaticResource PillBtn}" Content="About Sapa" HorizontalAlignment="Left" Background="Transparent"
               Foreground="#B3FFFFFF" FontWeight="Normal" Padding="4,6"/>
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
@@ -291,6 +300,6 @@
       </StackPanel>
       </Grid>
     </StackPanel>
-    </ScrollViewer>
+    </Grid>
   </Border>
 </Window>

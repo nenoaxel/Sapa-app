@@ -209,18 +209,20 @@ partial class Island
                 if (Environment.GetEnvironmentVariable("DI_PREVIEW_DIALOGS") == "1")
                 {
                     // pictures of the welcome, About and Settings windows, then what the welcome changed
-                    if (step == 1) OpenWelcome();
+                    if (step == 1) { fsTimer.Stop(); SetHidden(false); OpenWelcome(); }
                     else if (step == 2) { RenderWindow(welcomeWin, "welcome"); }
                     else if (step == 3) { Program.Event("test: pressing Get started"); ((Button)welcomeWin.FindName("WStart")).RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent)); }
-                    else if (step == 4) OpenAbout(true);
-                    else if (step == 5) { RenderWindow(aboutWin, "about"); aboutWin.Close(); OpenSettings(); }
-                    else if (step == 6) { RenderWindow(settingsWin, "settings"); settingsWin.Close(); }
-                    else if (step == 7)
+                    else if (step == 4) { RenderSelf(4); leaveTimer.Stop(); }
+                    else if (step == 5) { OpenAbout(false); }
+                    else if (step == 6) { ((ScrollViewer)aboutWin.FindName("AScroll")).ScrollToEnd(); }
+                    else if (step == 7) { RenderWindow(aboutWin, "about"); }
+                    else if (step == 8)
                     {
                         t.Stop();
+                        File.WriteAllText(Path.Combine(Program.ExeDir, "preview-diagnostics.txt"), BuildDiagnostics());
                         File.WriteAllText(Path.Combine(Program.ExeDir, "preview-status.txt"),
-                            "welcomed: " + settings.Bool("welcomed") + "  useLocation: " + settings.Bool("useLocation") +
-                            "  lyricsOnline: " + settings.Bool("lyricsOnline") + "  menu items: " + IslandBorder.ContextMenu.Items.Count + "\n");
+                            "welcomed: " + settings.Bool("welcomed") + "  tipsLeft: " + settings.Int("tipsLeft", -1) +
+                            "  menu items: " + IslandBorder.ContextMenu.Items.Count + "\n");
                     }
                     return;
                 }

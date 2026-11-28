@@ -243,6 +243,18 @@ partial class Island
         Fade(Expanded, 1, 220, 120);
         // refresh track info once the open animation is done, so it can't delay the animation
         expandRefresh.Stop(); expandRefresh.Start();
+        ShowTip();
+    }
+
+    // the first few times the notch opens (after the welcome), say how to use it
+    void ShowTip()
+    {
+        var tip = F<TextBlock>("TipTag");
+        int left = settings.Int("tipsLeft", 0);
+        if (left <= 0 || !Welcomed || privOn) { tip.BeginAnimation(UIElement.OpacityProperty, null); tip.Opacity = 0; return; }
+        settings.Set("tipsLeft", left - 1);
+        settings.Save();
+        tip.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, new Duration(TimeSpan.FromMilliseconds(300))) { BeginTime = TimeSpan.FromMilliseconds(300) });
     }
 
     void Collapse()

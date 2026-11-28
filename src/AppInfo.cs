@@ -13,7 +13,7 @@ using System.Reflection;
 static class AppInfo
 {
     public const string Name = "Sapa";
-    public const string Version = "0.9.0";                     // pre-release until the public launch
+    public const string Version = "0.9.1";                     // beta; 1.0 at the public launch
     public const string Author = "nenoaxel";                   // shown in About
     public const string DonateUrl = "";                        // e.g. a Ko-fi or GitHub Sponsors page; About shows a link once set
     public const string Id = "Sapa";                           // data folder, task, Apps entry, mutexes

@@ -1,0 +1,69 @@
+SAPA BETA - read me first
+=========================
+
+Thanks for testing Sapa! It's a little helper that lives at the top of your Windows screen,
+like the "dynamic island" on a phone: music with live lyrics, a focus timer, weather, a shelf
+for files, and small pop-ups for volume, battery, downloads and screenshots.
+
+This is a beta (version 0.9). Things may break. That's exactly what I want to find out.
+
+
+1. INSTALL (1 minute)
+---------------------
+- Double-click  Sapa-Setup-0.9.1.exe
+- Windows will probably say "Windows protected your PC". That's because Sapa is new and not
+  code-signed yet, not because something is wrong. Click  More info  ->  Run anyway.
+- No administrator password is needed. Sapa starts by itself when the install is done.
+- A welcome window lets you choose what Sapa may do. Everything can be changed later.
+
+
+2. HOW TO USE IT
+----------------
+- Hover over the black pill at the top of your screen to open it.
+- Scroll, or swipe sideways with two fingers, to see the other pages:
+  Music, Lyrics, Timer, Weather, Today, System, Shelf.
+- Right-click it for Settings, About and more.
+- Drag a file onto it to keep it on the Shelf; drag it back out when you need it.
+
+
+3. PLEASE TRY (whatever you have time for)
+------------------------------------------
+[ ] Play music (Spotify, YouTube in a browser...). Does the song show? Lyrics?
+[ ] Change the volume. Does a pop-up appear?
+[ ] Unplug / plug in your charger (laptops)
+[ ] Take a screenshot (Win+Shift+S) and download a file
+[ ] Start a Pomodoro timer on the Timer page
+[ ] Check the Weather page: right city?
+[ ] Watch a full-screen video: does Sapa get out of the way?
+[ ] Restart your PC: does Sapa come back by itself?
+[ ] Anything that looks wrong: cut-off text, wrong size, wrong position, flickering, slowness
+
+Especially useful to know about: Windows 10, light mode, the taskbar at the top or side,
+more than one screen, screen scaling other than 100%, desktop PCs without a battery.
+
+
+4. SOMETHING WRONG? TELL ME
+---------------------------
+1. Right-click Sapa -> About Sapa -> scroll down -> "Copy diagnostics"
+2. Paste it into a message to me, and add:
+   - what you were doing,
+   - what you expected and what happened instead,
+   - a screenshot if you can.
+The diagnostics describe your PC setup and Sapa's recent log. They don't include your location,
+songs or files.
+
+Ideas and "I wish it could..." are very welcome too!
+
+
+5. PRIVACY, SHORT VERSION
+-------------------------
+No account, no ads, no tracking. Only the features you switch on go online (weather, lyrics,
+exchange rate). Details: right-click Sapa -> About Sapa -> Privacy.
+
+
+6. UNINSTALL
+------------
+Settings -> Apps -> Installed apps -> Sapa -> Uninstall. It removes everything Sapa added.
+
+
+Thank you! - nenoaxel
