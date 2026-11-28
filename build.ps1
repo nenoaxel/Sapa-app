@@ -10,7 +10,8 @@ $wm = "$env:WINDIR\System32\WinMetadata"
 $files = Get-ChildItem $src -Filter *.cs | Where-Object { $Test -or $_.Name -ne 'Preview.cs' } | ForEach-Object { $_.FullName }
 $define = if ($Test) { '/define:SAPA_TEST' } else { '/define:SAPA_RELEASE' }
 $refs = 'PresentationFramework.dll', 'PresentationCore.dll', 'WindowsBase.dll', 'System.Xaml.dll', 'System.Windows.Forms.dll',
-        'System.Drawing.dll', 'System.Web.Extensions.dll', 'System.Device.dll', 'System.Core.dll', 'System.dll', 'System.Xml.dll' |
+        'System.Drawing.dll', 'System.Web.Extensions.dll', 'System.Device.dll', 'System.Core.dll', 'System.dll', 'System.Xml.dll',
+        'System.IO.Compression.dll', 'System.IO.Compression.FileSystem.dll' |
         ForEach-Object { "/r:$_" }
 $refs += "/r:$fw\System.Runtime.dll", "/r:$wm\Windows.Foundation.winmd", "/r:$wm\Windows.Media.winmd", "/r:$wm\Windows.Storage.winmd"
 $res = Get-ChildItem $src -Filter *.xaml | ForEach-Object { "/resource:$($_.FullName),$($_.Name)" }

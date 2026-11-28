@@ -185,6 +185,27 @@ partial class Island
                     return;
                 }
                 if (step == 1 && Environment.GetEnvironmentVariable("DI_FORCEPLAY") == "1") { playing = true; ApplyPlayState(); }
+                if (Environment.GetEnvironmentVariable("DI_PREVIEW_WHISPER") == "1")
+                {
+                    // the real one-time lyrics engine download, into the test data folder
+                    if (step == 1)
+                    {
+                        t.Stop();
+                        var sw = System.Diagnostics.Stopwatch.StartNew();
+                        System.Threading.ThreadPool.QueueUserWorkItem(delegate
+                        {
+                            string result;
+                            double lastP = 0;
+                            try { IslandWhisper.Download((p, what) => lastP = p); result = "ok"; }
+                            catch (Exception ex) { result = "FAILED: " + ex.Message; }
+                            File.WriteAllText(Path.Combine(Program.ExeDir, "preview-status.txt"),
+                                "download: " + result + " in " + sw.Elapsed.TotalSeconds.ToString("0") + " s, last progress " + lastP.ToString("0.00") +
+                                "\ninstalled: " + IslandWhisper.Installed + "\nfolder: " + IslandWhisper.Dir + "\nfiles: " +
+                                string.Join(", ", Array.ConvertAll(Directory.GetFiles(IslandWhisper.Dir), f => Path.GetFileName(f))) + "\n");
+                        });
+                    }
+                    return;
+                }
                 if (Environment.GetEnvironmentVariable("DI_PREVIEW_DIALOGS") == "1")
                 {
                     // pictures of the welcome, About and Settings windows, then what the welcome changed

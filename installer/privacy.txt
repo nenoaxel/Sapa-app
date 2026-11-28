@@ -1,0 +1,22 @@
+Before you install: Sapa and your privacy
+
+No account, no ads, no tracking. When Sapa first opens, you choose what it may do. Nothing that
+goes online or watches your folders runs until you've made those choices, and you can change
+them any time in Settings.
+
+Only for the features you switch on, Sapa contacts:
+  - Weather: Open-Meteo, BigDataCloud and MET Norway receive your approximate location
+    (about 1 km), or just the city you type. Without Windows Location, ipwho.is estimates a
+    rough area from your internet connection.
+  - Lyrics: LRCLIB receives the title, artist and length of the song that's playing.
+  - Second clock: ExchangeRate-API receives the two currency codes.
+  - Lyrics Auto-sync (optional): a one-time download of whisper.cpp and the Whisper speech model.
+
+Everything else stays on your PC: settings, the Shelf, your lyrics files, the downloads and
+screenshots pop-ups, and the camera/microphone indicator. Auto-sync records what your speakers
+play only while you use it and deletes the recording afterwards.
+
+Uninstalling (Settings > Apps > Sapa) removes Sapa's program, settings, caches and logs. Your
+own lyrics files and the files you put on the Shelf are left where they are.
+
+Sapa is pre-release software (version 0.9). Use it at your own risk.

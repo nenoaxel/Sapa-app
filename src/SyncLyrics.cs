@@ -192,7 +192,7 @@ partial class Island
         sySongArtist = has ? s.Artist : null;
         sySong.Text = has ? "For: " + s.Title + (s.Artist != "" ? "  ·  " + s.Artist : "") : "Play the song in Spotify first";
         syBegin.IsEnabled = has;
-        syAuto.IsEnabled = has && IslandWhisper.Installed;
+        syAuto.IsEnabled = has && !whisperBusy;   // without the engine yet, it offers the download
     }
 
     static readonly Regex EchoLine = new Regex(@"^\(.*\)$");

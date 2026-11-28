@@ -21,17 +21,27 @@ Needs only Windows (the C# compiler for .NET Framework 4.8 ships with it):
 .\build.ps1          # -> out\Sapa.exe
 ```
 
-## Install / uninstall
+## Installer
 
 ```powershell
-Copy-Item out\Sapa.exe, installer\Uninstall.ps1 installer\   # put the files next to Install.ps1
-.\installer\Install.ps1                                       # -> %LOCALAPPDATA%\Programs\Sapa
+.\installer\build-setup.ps1   # -> out\Sapa-Setup-<version>.exe  (needs Inno Setup 6)
 ```
 
-Uninstall from **Settings > Apps > Installed apps > Sapa**.
+`Sapa-Setup.exe` installs for the current user (no administrator rights) into
+`%LOCALAPPDATA%\Programs\Sapa`, adds a Start menu entry and sets up the startup task. Uninstall from
+**Settings > Apps > Installed apps > Sapa**: it also removes the startup task, Sapa's settings and caches,
+and restores the Windows accent colour if Sapa changed it.
 
-Lyrics Auto-sync also needs a `whisper` folder next to `Sapa.exe` with `whisper-cli.exe`, its DLLs
-and `ggml-base.bin` (see THIRD-PARTY-NOTICES.md).
+`installer\test-setup-roundtrip.ps1` installs, uninstalls and reinstalls, checking each step (it backs up
+and restores your Sapa data folder).
+
+Lyrics Auto-sync downloads its engine (whisper.cpp + the Whisper base model, about 150 MB) the first time
+it's used, from the official release pages, checked against fixed SHA-256 fingerprints.
+
+## Test build
+
+`.\build.ps1 -Test -Out test` adds the preview walk-throughs and test switches (`DI_*` environment
+variables, see `src\TestHooks.cs` and `src\Preview.cs`). The normal build contains none of them.
 
 ## Where things live
 

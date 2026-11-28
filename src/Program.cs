@@ -33,6 +33,12 @@ static class Program
             IslandTask.Install();
             return 0;
         }
+        if (args.Length > 0 && args[0].Equals("--uninstall", StringComparison.OrdinalIgnoreCase))
+        {
+            // called by the uninstaller before it removes the program files
+            Cleanup.All();
+            return 0;
+        }
         return RunIsland();
     }
 
@@ -151,9 +157,19 @@ static class AppsEntry
 {
     const string Root = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\";
 
+    // installed with Sapa-Setup.exe: the installer owns the Apps entry and shortcut
+    public static bool BySetup { get { return File.Exists(Path.Combine(Program.ExeDir, "unins000.exe")); } }
+
     public static void Update()
     {
         if (TestHooks.Env("DI_PREVIEW") == "1") return;   // test copies leave it alone
+        if (BySetup)
+        {
+            // an entry left from a script install would show Sapa twice in Settings > Apps
+            try { Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(Root + AppInfo.Id, false); } catch { }
+            try { Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(Root + AppInfo.OldId, false); } catch { }
+            return;
+        }
         try
         {
             using (var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(Root + AppInfo.Id))
@@ -198,6 +214,28 @@ static class AppsEntry
             t.InvokeMember("Save", System.Reflection.BindingFlags.InvokeMethod, null, sc, null);
         }
         catch { }
+    }
+}
+
+// what uninstalling removes besides the program files: the running copies, the startup task, a
+// changed accent colour, Sapa's own Apps entry and shortcut, and its data folder (settings, Shelf
+// list, caches, logs, the downloaded lyrics engine). Your own lyrics files and Shelf files stay.
+static class Cleanup
+{
+    public static void All()
+    {
+        try { IslandTask.Delete(AppInfo.Name); } catch { }
+        // stop every other running Sapa (the keeper first, so it can't restart the notch)
+        int me = Process.GetCurrentProcess().Id;
+        foreach (var p in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(Program.ExePath)))
+        {
+            if (p.Id == me) continue;
+            try { p.Kill(); p.WaitForExit(3000); } catch { }
+        }
+        try { IslandTheme.RestoreAccent(); } catch { }
+        try { Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + AppInfo.Id, false); } catch { }
+        try { File.Delete(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), AppInfo.Name + ".lnk")); } catch { }
+        try { Directory.Delete(IslandSettings.DataDir, true); } catch { }
     }
 }
 

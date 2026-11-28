@@ -21,10 +21,79 @@ class HeardWord
 
 static class IslandWhisper
 {
-    public static string Dir { get { return Path.Combine(Program.ExeDir, "whisper"); } }
+    // a whisper folder next to Sapa.exe (bundled / older installs), else the one Sapa downloads on first use
+    static string BundledDir { get { return Path.Combine(Program.ExeDir, "whisper"); } }
+    static string DownloadDir { get { return Path.Combine(IslandSettings.DataDir, "whisper"); } }
+    public static string Dir
+    {
+        get { return File.Exists(Path.Combine(BundledDir, "whisper-cli.exe")) && File.Exists(Path.Combine(BundledDir, "ggml-base.bin")) ? BundledDir : DownloadDir; }
+    }
     public static string Cli { get { return Path.Combine(Dir, "whisper-cli.exe"); } }
     public static string Model { get { return Path.Combine(Dir, "ggml-base.bin"); } }
     public static bool Installed { get { return File.Exists(Cli) && File.Exists(Model); } }
+
+    // ---- one-time download (about 150 MB), pinned to exact files and checked against their SHA-256
+    const string ZipUrl = "https://github.com/ggml-org/whisper.cpp/releases/download/b5454/whisper-bin-x64.zip";
+    const string ZipSha = "6ba69e3482d7826214f90a6a9c84ca07782aec1e1d0c6a7c30c994fd5d816ccb";
+    const string ModelUrl = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin";
+    const string ModelSha = "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe";
+    public const string SizeText = "about 150 MB";
+
+    static string Sha256(string file)
+    {
+        using (var s = File.OpenRead(file))
+        using (var sha = System.Security.Cryptography.SHA256.Create())
+            return BitConverter.ToString(sha.ComputeHash(s)).Replace("-", "").ToLowerInvariant();
+    }
+
+    // runs on a background thread; progress(0..1, text). Throws with a readable message on failure.
+    public static void Download(Action<double, string> progress)
+    {
+        System.Net.ServicePointManager.SecurityProtocol = System.Net.SecurityProtocolType.Tls12;
+        string dir = DownloadDir, tmp = Path.Combine(IslandSettings.DataDir, "whisper-download");
+        Directory.CreateDirectory(tmp);
+        try
+        {
+            string zip = Path.Combine(tmp, "whisper.zip"), model = Path.Combine(tmp, "ggml-base.bin");
+            Fetch(ZipUrl, zip, p => progress(p * 0.06, "program"));
+            if (Sha256(zip) != ZipSha) throw new Exception("The download didn't match its expected checksum, so it wasn't used.");
+            Fetch(ModelUrl, model, p => progress(0.06 + p * 0.94, "speech model"));
+            if (Sha256(model) != ModelSha) throw new Exception("The download didn't match its expected checksum, so it wasn't used.");
+
+            Directory.CreateDirectory(dir);
+            using (var z = System.IO.Compression.ZipFile.OpenRead(zip))
+                foreach (var e in z.Entries)
+                {
+                    string name = e.Name;
+                    bool wanted = name == "whisper-cli.exe" || name == "whisper.dll" || (name.StartsWith("ggml") && name.EndsWith(".dll"));
+                    if (wanted) System.IO.Compression.ZipFileExtensions.ExtractToFile(e, Path.Combine(dir, name), true);
+                }
+            File.Copy(model, Path.Combine(dir, "ggml-base.bin"), true);
+            progress(1, "done");
+        }
+        finally { try { Directory.Delete(tmp, true); } catch { } }
+    }
+
+    static void Fetch(string url, string file, Action<double> progress)
+    {
+        var req = (System.Net.HttpWebRequest)System.Net.WebRequest.Create(url);
+        req.UserAgent = AppInfo.UserAgent;
+        req.Timeout = 30000; req.ReadWriteTimeout = 60000;
+        using (var resp = req.GetResponse())
+        using (var src = resp.GetResponseStream())
+        using (var dst = File.Create(file))
+        {
+            long total = resp.ContentLength, got = 0;
+            var buf = new byte[81920];
+            int n; DateTime last = DateTime.MinValue;
+            while ((n = src.Read(buf, 0, buf.Length)) > 0)
+            {
+                dst.Write(buf, 0, n); got += n;
+                if (total > 0 && (DateTime.Now - last).TotalMilliseconds > 250) { last = DateTime.Now; progress((double)got / total); }
+            }
+        }
+        progress(1);
+    }
 
     public static void WriteWav(string path, short[] samples)
     {
@@ -188,7 +257,7 @@ partial class Island
     {
         var lines = PastedLines();
         if (lines.Count == 0) { syText.Focus(); return; }
-        if (!IslandWhisper.Installed) { syHelp.Text = "Whisper isn't installed in the " + AppInfo.Name + " folder."; return; }
+        if (!IslandWhisper.Installed) { OfferWhisperDownload(); return; }
         syLines = lines;
         syTimes = new List<double>();
         autoRunning = true;
@@ -223,6 +292,53 @@ partial class Island
         };
         autoTimer.Start();
         syncWin.Closed += delegate { if (autoTimer != null) autoTimer.Stop(); if (autoRunning) IslandSpectrum.StopRecording(); autoRunning = false; };
+    }
+
+    // Auto-sync needs the lyrics engine: ask once, download it with progress, then carry on
+    bool whisperBusy;
+
+    void OfferWhisperDownload()
+    {
+        if (whisperBusy) return;
+        var answer = MessageBox.Show(syncWin,
+            "Auto-sync needs a one-time download of the lyrics engine (" + IslandWhisper.SizeText + "):\n\n" +
+            "  • whisper.cpp, from its official GitHub release\n" +
+            "  • the Whisper speech model, from its official Hugging Face page\n\n" +
+            "Both are checked against their published fingerprints before use, and run only on your PC.\n\nDownload now?",
+            AppInfo.Name + " – lyrics engine", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        if (answer != MessageBoxResult.Yes) return;
+
+        whisperBusy = true;
+        syAuto.IsEnabled = false; syBegin.IsEnabled = false;
+        var oldHelp = syHelp.Text;
+        ThreadPool.QueueUserWorkItem(delegate
+        {
+            string error = null;
+            try
+            {
+                IslandWhisper.Download((p, what) => win.Dispatcher.BeginInvoke(new Action(delegate
+                {
+                    if (syncWin != null) syAuto.Content = "Downloading… " + (int)(p * 100) + "%";
+                })));
+            }
+            catch (Exception ex) { error = ex.Message; Program.Log("whisper download: " + ex); }
+            win.Dispatcher.BeginInvoke(new Action(delegate
+            {
+                whisperBusy = false;
+                if (syncWin == null) return;
+                syAuto.Content = "Auto-sync";
+                syBegin.IsEnabled = true;
+                syAuto.IsEnabled = true;
+                if (error != null)
+                {
+                    MessageBox.Show(syncWin, "The lyrics engine couldn't be downloaded:\n\n" + error + "\n\nCheck your internet connection and try again.",
+                        AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+                Program.Event("lyrics engine downloaded");
+                Safe(BeginAutoSync);   // carry straight on with what was asked
+            }));
+        });
     }
 
     static string Clock(double s) { return ((int)s / 60) + ":" + ((int)s % 60).ToString("00"); }
