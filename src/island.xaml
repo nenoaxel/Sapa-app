@@ -296,6 +296,9 @@
               </Grid>
               <UniformGrid x:Name="PwHours" Grid.Row="1" Rows="1" VerticalAlignment="Bottom"/>
             </Grid>
+            <!-- data credit, required next to the weather (click opens the provider's site) -->
+            <TextBlock x:Name="PwSource" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,26,0"
+                       FontSize="9.5" Opacity="0.55" Foreground="White" Cursor="Hand"/>
           </Grid>
 
           <!-- page 4: today -->

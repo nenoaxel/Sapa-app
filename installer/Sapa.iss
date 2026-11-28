@@ -29,11 +29,14 @@ Compression=lzma2/max
 SolidCompression=yes
 MinVersion=10.0
 ArchitecturesAllowed=x64compatible arm64
+LicenseFile=..\LICENSE
 InfoBeforeFile=privacy.txt
 CloseApplications=no
 
 [Files]
 Source: "..\out\Sapa.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
+Source: "..\THIRD-PARTY-NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{userprograms}\{#AppName}"; Filename: "{app}\Sapa.exe"; Comment: "A little helper at the top of your screen"

@@ -96,6 +96,11 @@ partial class Island
         var w = LoadDialog("about.xaml");
         ((TextBlock)w.FindName("AVersion")).Text = "Version " + AppInfo.Version;
         ((TextBlock)w.FindName("AAuthor")).Text = "Made by " + AppInfo.Author + ".";
+        if (AppInfo.DonateUrl != "")
+        {
+            ((Hyperlink)w.FindName("ASupportLink")).NavigateUri = new Uri(AppInfo.DonateUrl);
+            ((TextBlock)w.FindName("ASupport")).Visibility = Visibility.Visible;
+        }
         ((Button)w.FindName("AClose")).Click += delegate { w.Close(); };
         w.KeyDown += delegate (object s, KeyEventArgs e) { if (e.Key == Key.Escape) w.Close(); };
         if (privacy)

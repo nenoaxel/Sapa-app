@@ -41,6 +41,8 @@
       <TextBlock Style="{StaticResource Body}" Margin="0,12,0,0" Foreground="White" FontSize="13.5"
                  Text="A little helper at the top of your screen. Sapa means &#x201C;to greet&#x201D; in Indonesian."/>
       <TextBlock x:Name="AAuthor" Style="{StaticResource Body}"/>
+      <TextBlock Style="{StaticResource Body}" Text="Free and open source (MIT License)."/>
+      <TextBlock x:Name="ASupport" Style="{StaticResource Body}" Visibility="Collapsed">If Sapa makes your day a little nicer, you can <Hyperlink x:Name="ASupportLink">support it with a donation</Hyperlink>. Totally optional.</TextBlock>
 
       <TextBlock Text="THANKS TO" Style="{StaticResource Section}"/>
       <TextBlock Style="{StaticResource Credit}">Weather and air quality by <Hyperlink NavigateUri="https://open-meteo.com/">Open-Meteo.com</Hyperlink> (CC BY 4.0)</TextBlock>

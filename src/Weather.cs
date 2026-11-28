@@ -27,6 +27,7 @@ class WeatherResult
     public int Code;
     public bool IsDay;
     public List<HourWeather> Hours = new List<HourWeather>();
+    public string Source = "Open-Meteo", SourceUrl = "https://open-meteo.com/";
     public int Aqi = -1;          // US AQI, -1 = unknown
     public double Pm25 = -1;
 }
@@ -208,7 +209,7 @@ static class IslandWeather
                 "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat={0:0.##}&lon={1:0.##}", lat, lon))) as Dictionary<string, object>;
         var series = (object[])((Dictionary<string, object>)f["properties"])["timeseries"];
         Func<double, double> conv = c => unit == "F" ? c * 9 / 5 + 32 : c;
-        var r = new WeatherResult { City = name, Hi = double.MinValue, Lo = double.MaxValue };
+        var r = new WeatherResult { City = name, Hi = double.MinValue, Lo = double.MaxValue, Source = "MET Norway", SourceUrl = "https://api.met.no/" };
         bool first = true;
         DateTime now = DateTime.Now;
         foreach (var o in series.OfType<Dictionary<string, object>>())

@@ -13,6 +13,10 @@ screen, a notch in the style of a phone's "dynamic island".
 
 Status: **0.9 pre-release**, tested on one Windows 11 laptop so far.
 
+**Free and open source** under the [MIT License](LICENSE): no ads, no account, no tracking
+(see [PRIVACY.md](PRIVACY.md)). If Sapa makes your day a little nicer, donations are welcome but never
+required.
+
 ## Build
 
 Needs only Windows (the C# compiler for .NET Framework 4.8 ships with it):

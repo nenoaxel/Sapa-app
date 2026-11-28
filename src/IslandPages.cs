@@ -39,7 +39,7 @@ partial class Island
     readonly List<Border> dotEls = new List<Border>();
     static readonly SolidColorBrush DimDot = Frozen(Color.FromArgb(0x55, 255, 255, 255));
 
-    TextBlock PwIcon, PwCity, PwDesc, PwTemp, PwHiLo, PdNum, PdDow, PdMonth;
+    TextBlock PwIcon, PwCity, PwDesc, PwTemp, PwHiLo, PdNum, PdDow, PdMonth, PwSource;
     UniformGrid PwHours, PdWeek;
     StackPanel PsBars;
 
@@ -49,6 +49,13 @@ partial class Island
         PwTemp = F<TextBlock>("PwTemp"); PwHiLo = F<TextBlock>("PwHiLo"); PwHours = F<UniformGrid>("PwHours");
         PdNum = F<TextBlock>("PdNum"); PdDow = F<TextBlock>("PdDow"); PdMonth = F<TextBlock>("PdMonth");
         PdWeek = F<UniformGrid>("PdWeek"); PsBars = F<StackPanel>("PsBars");
+        PwSource = F<TextBlock>("PwSource");
+        PwSource.MouseLeftButtonDown += delegate (object s, MouseButtonEventArgs e)
+        {
+            e.Handled = true;   // a click, not the start of a page swipe
+            var url = PwSource.Tag as string;
+            if (url != null) { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true }); } catch { } }
+        };
 
         Pages.RenderTransform = pageShift;
         foreach (var t in new[] { PwDesc, PwHiLo, PdMonth }) t.Foreground = subBrush;
@@ -190,6 +197,8 @@ partial class Island
         IslandWeather.Look(wx.Code, wx.IsDay, out glyph, out desc);
         PwIcon.Text = glyph;
         PwCity.Text = wx.City != "" ? wx.City : "Weather";
+        PwSource.Text = wx.Source == "Open-Meteo" || wx.Aqi < 0 ? wx.Source : wx.Source + " · Open-Meteo";
+        PwSource.Tag = wx.SourceUrl;
         PwDesc.Inlines.Clear();
         PwDesc.Inlines.Add(new System.Windows.Documents.Run(desc));
         if (wx.Aqi >= 0)
