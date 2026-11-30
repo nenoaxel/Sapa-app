@@ -47,6 +47,7 @@ partial class Island
     static SolidColorBrush Frozen(Color c) { var b = new SolidColorBrush(c); b.Freeze(); return b; }
 
     double sysDpi = 1.0, islandScale = 1.0;
+    bool promoHold;   // test build: promo capture keeps the notch open
     bool isExpanded, playing, hasBattery, hudOn, fsHidden;
     Color themeColor = Color.FromRgb(0x8A, 0x93, 0x9E);
     string themeQuick;
@@ -130,7 +131,7 @@ partial class Island
         {
             leaveTimer.Stop();
             if (IslandBorder.ContextMenu != null && IslandBorder.ContextMenu.IsOpen) return;
-            if (!isExpanded) return;
+            if (!isExpanded || promoHold) return;
             // after a file drop/drag the mouse may still be over the island without a fresh MouseEnter
             if (CursorOverIsland()) { leaveTimer.Start(); return; }
             Collapse();
@@ -159,6 +160,7 @@ partial class Island
         if (!Welcomed) win.Dispatcher.BeginInvoke(new Action(() => Safe(OpenWelcome)), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
 #if SAPA_TEST
         if (TestHooks.Env("DI_PREVIEW") == "1") StartPreview();
+        if (!string.IsNullOrEmpty(TestHooks.Env("DI_PROMO_DIR"))) StartPromoCapture();
 #endif
     }
 

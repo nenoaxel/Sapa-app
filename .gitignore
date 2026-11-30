@@ -5,3 +5,5 @@ whisper/
 *.wav
 preview-*.txt
 render-step*.png
+promo/*.exe
+promo/*.wav
